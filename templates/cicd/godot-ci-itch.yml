@@ -1,0 +1,88 @@
+name: Godot Test, Export & Itch.io Deploy
+
+on:
+  push:
+    branches: [ "main" ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+env:
+  # Doi cho khop project.godot cua ban.
+  GODOT_VERSION: "4.7.2"
+  ITCH_USER: "your-itch-username"
+  ITCH_GAME: "your-game-slug"
+
+jobs:
+  headless-test:
+    name: Headless Smoke & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Godot
+        run: |
+          set -euo pipefail
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          godot --version
+
+      - name: Import project & run headless tests
+        run: |
+          set -euo pipefail
+          godot --headless --path . --import
+          if [ -f "tests/test_runner.gd" ]; then
+            timeout 60s godot --headless --path . --script res://tests/test_runner.gd
+          else
+            echo "No tests/test_runner.gd found; skipping."
+          fi
+
+  export-and-publish:
+    name: Export Windows & Web HTML5
+    needs: headless-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Export Godot Builds
+        uses: firebelley/godot-export@v5.2.0
+        with:
+          godot_executable_download_url: https://github.com/godotengine/godot/releases/download/${{ env.GODOT_VERSION }}-stable/Godot_v${{ env.GODOT_VERSION }}-stable_linux.x86_64.zip
+          godot_export_templates_download_url: https://github.com/godotengine/godot/releases/download/${{ env.GODOT_VERSION }}-stable/Godot_v${{ env.GODOT_VERSION }}-stable_export_templates.tpz
+          # Bat buoc: thu muc chua project.godot (goc repo la "./").
+          relative_project_path: "./"
+          # firebelley tao exports/<ten-preset>/; template dat ten la "web" va "windows".
+          relative_export_path: "exports"
+          cache: true
+
+      - name: Upload Build Artifacts (GitHub)
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-exports
+          path: exports/
+
+      - name: Deploy to itch.io via Butler
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BUTLER_API_KEY:-}" ]; then
+            echo "BUTLER_API_KEY is not set; skipping itch.io deploy."
+            exit 0
+          fi
+          BUTLER_VERSION=15.32.0
+          BUTLER_SHA256=5db7b053fc9b578b86ffaf3520a12b952eb95c9225171cc5720dfbc9fe4574b3
+          curl -fL -o butler.zip "https://github.com/itchio/butler/releases/download/v${BUTLER_VERSION}/butler-linux-amd64.zip"
+          printf '%s  %s\n' "$BUTLER_SHA256" butler.zip | sha256sum -c -
+          unzip -jq butler.zip
+          chmod +x butler
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ -d "exports/web" ]; then
+            ./butler push ./exports/web "${ITCH_USER}/${ITCH_GAME}:html5" --userversion "$VERSION"
+          fi
+          if [ -d "exports/windows" ]; then
+            ./butler push ./exports/windows "${ITCH_USER}/${ITCH_GAME}:windows" --userversion "$VERSION"
+          fi

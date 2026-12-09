@@ -1,0 +1,21 @@
+{
+  "_comment": "Mẫu tham khảo, KHÔNG phải file cấu hình chạy trực tiếp. Provisioning copy file này vào .agents/mcp_config.template.json. Hãy merge các mục cần dùng vào cấu hình MCP thực tế của Antigravity/Cline/Continue. Mặc định trên Antigravity đã có sẵn godot, blender và gemini-api_gemini-api-docs.",
+  "mcpServers": {
+    "godot": {
+      "_note": "Đã cài sẵn trên máy bạn (162 lệnh qua godot_catalog / godot_call). Dùng khi làm game Godot."
+    },
+    "blender": {
+      "_note": "Đã cài sẵn trên máy bạn (execute_blender_code, look, search_assets, import_asset, generate_3d). Dùng khi tạo/dọn mô hình 3D."
+    },
+    "serena_optional_large_projects": {
+      "_note": "CHỈ bật khi dự án phình to (>30-50 file code) để tra cứu symbol qua LSP thay vì grep/đọc cả file.",
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/oraios/serena", "serena", "start-mcp-server"]
+    },
+    "repomix_optional_snapshot": {
+      "_note": "CHỈ bật khi cần đóng gói cấu trúc thư mục dự án (nén ~70% bằng Tree-sitter) để chuyển sang model khác.",
+      "command": "npx",
+      "args": ["-y", "repomix", "--mcp"]
+    }
+  }
+}

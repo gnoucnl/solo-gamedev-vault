@@ -1,0 +1,13 @@
+Copyright (c) 2026 The owner of this repository. All rights reserved.
+
+This repository is a personal knowledge base and workflow toolkit. No permission
+is granted to redistribute, sublicense, or sell this repository or its contents
+as a whole.
+
+Third-party components included in or referenced by this repository remain under
+their original licenses. See THIRD_PARTY_LICENSES.md and the LICENSE / NOTICE
+files inside upstream/ for details.
+
+If you want to publish or share this vault, replace this file with the license
+you choose (for example MIT or Apache-2.0) and update THIRD_PARTY_LICENSES.md
+accordingly.

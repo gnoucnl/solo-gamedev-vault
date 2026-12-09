@@ -1,0 +1,22 @@
+# Node / Web game ignores
+node_modules/
+dist/
+build/
+.vite/
+.cache/
+*.local
+.env
+.env.*
+!.env.example
+
+# Logs & Coverage
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+coverage/
+
+# Art temp & OS
+*.blend1
+*.psd~
+.DS_Store
+Thumbs.db

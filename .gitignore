@@ -1,0 +1,26 @@
+# Upstream repos are cloned separately by scripts/00-fetch-upstream.ps1
+upstream/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# AI / temp
+.agents/tmp/
+*.log
+*.tmp
+
+# Blender backups
+*.blend1
+*.blend2

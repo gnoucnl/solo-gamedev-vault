@@ -1,0 +1,7 @@
+# AI agents: do not scan these paths.
+# They are huge upstream repositories or generated files.
+upstream/
+.git/
+__pycache__/
+*.pyc
+*.log

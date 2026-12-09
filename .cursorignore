@@ -1,0 +1,6 @@
+# Cursor / AI editors: keep context small.
+upstream/
+.git/
+__pycache__/
+*.pyc
+*.log

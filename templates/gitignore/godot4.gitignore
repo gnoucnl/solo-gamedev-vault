@@ -1,0 +1,40 @@
+# Godot 4+ ignores
+.godot/
+/android/
+export_credentials.cfg
+*.translation
+
+# Mono / C# (nếu có)
+.mono/
+data_*/
+mono_crash.*.json
+
+# Build outputs (KHÔNG đẩy file build vào Git — dùng GitHub Releases hoặc itch.io Butler)
+build/
+builds/
+exports/
+*.exe
+*.pck
+*.apk
+*.aab
+*.ipa
+*.zip
+
+# Blender / Art temp backups
+*.blend1
+*.blend2
+*.tmp
+*.bak
+*~
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# AI local temporary artifacts
+.agents/tmp/
+*.log

@@ -1,0 +1,30 @@
+# LESSONS LEARNED — Sổ Tay Tiến Hóa Kho Tổng
+
+Mỗi khi hoàn thành 1 tính năng khó, sửa được 1 lỗi "xương máu", hoặc tìm ra 1 prompt/mẹo 3D/2D giúp game đẹp hơn và ít tốn token hơn, hãy dùng `/learn` (hoặc bảo AI ghi 2–5 dòng súc tích vào đúng mục bên dưới).
+
+> **Nguyên tắc:** Giữ mỗi bài học dưới 3 dòng (Vấn đề → Nguyên nhân → Quy tắc phòng tránh). Định kỳ chuyển những quy tắc quan trọng nhất vào `catalog/` hoặc `AGENTS.md` mẫu.
+
+---
+
+## 1. Godot 4 & GDScript
+- *(Mẫu)* **Web Export C# bị chặn:** Luôn dùng GDScript cho dự án cần xuất Web (HTML5) + Mobile; bật chế độ Single-Threaded Export (mặc định từ Godot 4.3+) để chạy mượt trên itch.io không cần header COOP/COEP.
+- *(Mẫu)* **Silent Failure (không báo lỗi nhưng không chạy):** Khi tạo Node bằng code/MCP, luôn kiểm tra đã `add_child()`, đã gán `CollisionShape2D/3D`, và đã gọi `move_and_slide()` chưa.
+
+## 2. 3D Art & Blender MCP
+- *(Mẫu)* **Đừng generate 3D ngay từ chữ:** Luôn duyệt ảnh concept 2D hoặc tìm asset CC0 (`Poly Pizza` / `Poly Haven` qua `search_assets`) trước; model AI sinh ra bắt buộc qua bước `Merge by Distance` → `Decimate/Remesh` → `Smart UV + Bake` → `look` nhiều góc → gắn hậu tố `-col` trước khi xuất `.glb`.
+- *(Mẫu)* **Tiết kiệm token khi gọi `look`:** Đặt `max_size` vừa đủ (ví dụ 512–768px) khi AI tự kiểm tra nhiều góc, tránh nhét ảnh 2K–4K liên tục vào lịch sử chat.
+
+## 3. 2D Art & UI
+- *(Mẫu)* **Pixel Art bị mờ trong Godot:** Luôn đặt Default Texture Filter = `Nearest` trong Project Settings khi làm game Pixel Art.
+
+## 4. Tiết kiệm Token & Quota
+- *(Mẫu)* **Hạn mức Git LFS GitHub Free (10 GiB storage + 10 GiB bandwidth/tháng):** Không commit file build `.zip` hay file `.blend` nháp liên tục vào Git LFS; xuất release lên GitHub Releases.
+- **Không để agent quét `upstream/`:** 2.329 file / ~49 MB. Luôn có `.aiignore` + `AGENTS.md` gốc; chỉ đọc file trong `references/` đã copy.
+
+## 5. Vault, CI/CD & Phát hành
+- **`firebelley/godot-export` bắt buộc có `relative_project_path`:** Thiếu input này thì job export fail ngay. Luôn chạy thử workflow bằng tag giả trước khi phát hành thật.
+- **Tên preset quyết định thư mục export:** Action tạo `exports/<tên-preset>/`. Đặt tên `web` và `windows` (chữ thường) để khớp lệnh `butler push exports/web` / `exports/windows`.
+- **Secrets không dùng trực tiếp trong `if:`:** Gán `BUTLER_API_KEY` qua `env:` rồi kiểm tra `[ -z "${BUTLER_API_KEY:-}" ]` trong `run:`.
+
+---
+*(Thêm bài học mới từ các dự án của bạn ở bên dưới dòng này)*
