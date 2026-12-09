@@ -41,6 +41,8 @@ Sau đó mở thư mục `ten-game-moi` làm **Workspace** trong Antigravity.
 
 Script tạo sẵn: `AGENTS.md`, 6–7 skill, `docs/GDD.md`, `specs/_TEMPLATE.md`, `.agents/CURRENT_TASK.md`, docs release (`RELEASE_CHECKLIST.md`, `ASSET_CREDITS.md`, `CHANGELOG.md`), và với Godot là skeleton chạy được: `project.godot`, `scenes/main.tscn`, `tests/test_runner.gd`, `export_presets.cfg`, `assets/`.
 
+`.agents/mcp_config.template.json` chỉ là **mẫu tham khảo**; hãy merge các mục cần dùng vào cấu hình MCP thực tế của Antigravity/Cline/Continue, đừng dùng trực tiếp.
+
 ### Cách 2: Copy folder / Nhờ AI cài hộ
 Nếu muốn AI tự làm toàn bộ, mở thư mục dự án mới và gửi câu lệnh mẫu trong file [`AI_AGENT_BOOTSTRAP.md`](./AI_AGENT_BOOTSTRAP.md).
 
