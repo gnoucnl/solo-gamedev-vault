@@ -5,7 +5,7 @@ Bộ khung **quy trình + skill + template** để làm game indie với AI agen
 > **Đây không phải một project game.** Đây là kho tài nguyên dùng để tạo ra các project game riêng. Mỗi game mới sẽ được provision ra một thư mục riêng, có `AGENTS.md`, skill, GDD/spec, skeleton và CI/CD của nó.
 
 - **Phiên bản:** `1.1.0`
-- **Trạng thái:** đủ để bắt đầu prototype / vertical slice; xem [Phạm vi](#phạm-vi) để biết phần còn thiếu trước khi ship thương mại.
+- **Trạng thái:** đủ để bắt đầu prototype / vertical slice; xem [Phạm vi](#5-phạm-vi) để biết phần còn thiếu trước khi ship thương mại.
 - **Engine hỗ trợ:** Godot 4 (mặc định), Unity 6, Phaser, engine khác.
 
 ---

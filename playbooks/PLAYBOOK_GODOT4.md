@@ -16,7 +16,7 @@
 Để tiết kiệm token khởi động, **KHÔNG** copy cả 16 thư mục Godot vào `.agents/skills/`. Thay vào đó, copy từ Kho Tổng `<VAULT>`:
 
 1. **`AGENTS.md`**: Copy từ `<VAULT>/catalog/engine-packs/godot4/AGENTS.md` vào `<PROJECT_DIR>/AGENTS.md`.
-2. **`.agents/skills/`** (6 skill gọn nhẹ):
+2. **`.agents/skills/`** (6–7 skill gọn nhẹ tùy 2D/3D):
    - Copy `<VAULT>/catalog/common-skills/gamedev-architect/` → `<PROJECT_DIR>/.agents/skills/gamedev-architect/`
    - Copy `<VAULT>/catalog/common-skills/3d-asset-pipeline/` → `<PROJECT_DIR>/.agents/skills/3d-asset-pipeline/` *(nếu game có 3D)*
    - Copy `<VAULT>/catalog/common-skills/2d-sprite-tilemap-pipeline/` → `<PROJECT_DIR>/.agents/skills/2d-sprite-tilemap-pipeline/` *(nếu game có 2D)*

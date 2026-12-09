@@ -48,9 +48,14 @@ $docsOut   = Join-Path $ProjectPath "docs"
 $specsOut  = Join-Path $ProjectPath "specs"
 $testsOut  = Join-Path $ProjectPath "tests"
 $assetsOut = Join-Path $ProjectPath "assets"
-New-Item -ItemType Directory -Force -Path $skillsOut, $docsOut, $specsOut, $testsOut, $assetsOut | Out-Null
-foreach ($assetDir in @("2d", "3d", "audio", "ui")) {
-    New-Item -ItemType Directory -Force -Path (Join-Path $assetsOut $assetDir) | Out-Null
+New-Item -ItemType Directory -Force -Path $skillsOut, $docsOut, $specsOut, $testsOut | Out-Null
+
+# Unity da co thu muc Assets/ rieng; khong tao assets/ lowercase de tranh nham.
+if ($Engine -ne "unity6") {
+    New-Item -ItemType Directory -Force -Path $assetsOut | Out-Null
+    foreach ($assetDir in @("2d", "3d", "audio", "ui")) {
+        New-Item -ItemType Directory -Force -Path (Join-Path $assetsOut $assetDir) | Out-Null
+    }
 }
 
 function Copy-Dir($src, $dst) {
@@ -62,7 +67,7 @@ function Copy-Dir($src, $dst) {
     }
 }
 
-# 2. Copy common skills (Progressive Disclosure - chi giu 4-6 skill goc)
+# 2. Copy common skills (Progressive Disclosure - chi giu 6-7 skill goc)
 Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\gamedev-architect") (Join-Path $skillsOut "gamedev-architect")
 Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\visual-qa-playtest")  (Join-Path $skillsOut "visual-qa-playtest")
 Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\qa-git-cicd")        (Join-Path $skillsOut "qa-git-cicd")

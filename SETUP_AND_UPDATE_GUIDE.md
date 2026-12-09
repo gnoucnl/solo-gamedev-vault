@@ -4,7 +4,7 @@ Chào mừng bạn đến với **Kho Tổng (`solo-gamedev-vault`)**! Bộ khun
 
 ---
 
-## Phần 1: Cài đặt 1 lần trên Windows (Không lặp lại ở các game sau)
+## Phần 1: Kiểm tra & cài đặt 1 lần trên Windows (Không lặp lại ở các game sau)
 
 > **Mới clone Kho Tổng từ Git?** Chạy `powershell -ExecutionPolicy Bypass -File .\scripts\00-fetch-upstream.ps1` để lấy 2 repo nguồn mở vào `upstream/` (thư mục này không được track trong Git của vault).
 
