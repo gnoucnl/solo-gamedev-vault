@@ -2,6 +2,25 @@
 
 All notable changes to the vault are documented here.
 
+## [1.2.0] - 2026-12-10
+
+### Added
+- Master skill `catalog/common-skills/production-disciplines/` with 10 topic references: audio, save/settings, input/accessibility, UI/localization, performance, level/camera/feel, QA/analytics, release ops, marketing, legal.
+- Prompts `08`–`15`: 2D art pipeline, audio pipeline, UI/save/settings/input, performance profiling, localization/accessibility, playtest/metrics, release/store, post-launch.
+- Templates:
+  - `templates/qa/`: `QA_MATRIX.md`, `PLAYTEST_PROTOCOL.md`, `PLAYTEST_FORM.md`.
+  - `templates/marketing/`: `STORE_PAGE.md`, `PRESS_KIT.md`, `TRAILER_BEAT_SHEET.md`, `LAUNCH_PLAN.md`.
+  - `templates/legal/`: `LEGAL_CHECKLIST.md`, `EULA_TEMPLATE.md`, `PRIVACY_POLICY_TEMPLATE.md`.
+  - `templates/release/`: `STEAM_CHECKLIST.md`, `MOBILE_CHECKLIST.md`, `POST_LAUNCH.md`.
+  - `templates/analytics/ANALYTICS_PLAN.md`.
+  - `templates/docs/`: `ROADMAP.md`, `BACKLOG.md`, `ARCHITECTURE.md`.
+- Provisioning copies `production-disciplines` for all engines and creates `docs/qa/`, `docs/marketing/`, `docs/legal/`, `docs/release/`, `docs/analytics/` without overwriting user files.
+
+### Changed
+- `vaultVersion` in `.agents/vault-manifest.json` is now `1.2.0`.
+- Playbooks now load 7–8 skills (added `production-disciplines`, `qa-git-cicd` where missing).
+- `MASTER_ROUTER.md`, `AI_AGENT_BOOTSTRAP.md`, `SETUP_AND_UPDATE_GUIDE.md` updated for the new prompts and docs.
+
 ## [1.1.0] - 2026-12-10
 
 ### Added

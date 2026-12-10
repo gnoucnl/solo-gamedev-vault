@@ -4,8 +4,8 @@ Bộ khung **quy trình + skill + template** để làm game indie với AI agen
 
 > **Đây không phải một project game.** Đây là kho tài nguyên dùng để tạo ra các project game riêng. Mỗi game mới sẽ được provision ra một thư mục riêng, có `AGENTS.md`, skill, GDD/spec, skeleton và CI/CD của nó.
 
-- **Phiên bản:** `1.1.0`
-- **Trạng thái:** đủ để bắt đầu prototype / vertical slice; xem [Phạm vi](#5-phạm-vi) để biết phần còn thiếu trước khi ship thương mại.
+- **Phiên bản:** `1.2.0`
+- **Trạng thái:** đủ để prototype, vertical slice và tiến tới phát hành thương mại nhỏ; xem [Phạm vi](#5-phạm-vi).
 - **Engine hỗ trợ:** Godot 4 (mặc định), Unity 6, Phaser, engine khác.
 
 ---
@@ -44,10 +44,14 @@ Sau đó mở thư mục game mới làm workspace và đọc `AGENTS.md` + `doc
 1. `prompts/01-gdd-and-vertical-slice.md` → duyệt GDD.
 2. `prompts/02-write-feature-spec.md` → duyệt spec.
 3. `prompts/03-vibe-code-with-mcp.md` → AI code + test + screenshot.
-4. `prompts/04-3d-art-pipeline.md` nếu có 3D.
+4. `prompts/04-3d-art-pipeline.md` hoặc `08-2d-art-pipeline.md` → asset.
 5. `prompts/05-game-feel-tuning.md` khi cần chỉnh cảm giác.
-6. `prompts/06-fix-bug-from-console.md` khi có bug.
-7. `prompts/07-quota-handoff.md` trước khi mở phiên mới.
+6. `prompts/09-audio-pipeline.md`, `10-ui-save-settings-input.md`, `12-localization-accessibility.md` → hệ thống production.
+7. `prompts/11-performance-profiling.md` trước khi phát hành.
+8. `prompts/13-playtest-and-metrics.md` → QA/playtest.
+9. `prompts/14-release-and-store.md` → store/launch.
+10. `prompts/15-post-launch.md` → hotfix/hậu launch.
+11. `prompts/06-fix-bug-from-console.md` khi có bug; `07-quota-handoff.md` trước phiên mới.
 
 Chi tiết: [SETUP_AND_UPDATE_GUIDE.md](./SETUP_AND_UPDATE_GUIDE.md).
 
@@ -60,15 +64,19 @@ solo-gamedev-vault/
 ├─ AGENTS.md                  # Quy tắc cho AI khi mở chính vault
 ├─ MASTER_ROUTER.md           # Điểm vào: chọn engine → chọn playbook
 ├─ playbooks/                 # Hướng dẫn cài đặt theo engine
-├─ prompts/                   # Prompt thực chiến 01 → 07
+├─ prompts/                   # Prompt thực chiến 01 → 15
 ├─ catalog/
-│  ├─ common-skills/          # Skill dùng chung (architect, art, QA, caveman...)
+│  ├─ common-skills/          # Skill dùng chung (architect, art, QA, production-disciplines, caveman...)
 │  └─ engine-packs/           # AGENTS.md + skill riêng từng engine
 ├─ templates/
-│  ├─ docs/                   # GDD, CHANGELOG
+│  ├─ docs/                   # GDD, CHANGELOG, ROADMAP, BACKLOG, ARCHITECTURE
 │  ├─ specs/                  # Feature spec
 │  ├─ godot/                  # Skeleton Godot: project.godot, scene, test, export presets
-│  ├─ release/                # Release checklist, asset credits
+│  ├─ qa/                     # QA matrix, playtest protocol/form
+│  ├─ marketing/              # Store page, press kit, trailer, launch plan
+│  ├─ legal/                  # Legal checklist, EULA, privacy policy
+│  ├─ release/                # Release/Steam/Mobile/Post-launch checklist
+│  ├─ analytics/              # Analytics plan
 │  ├─ agents/                 # CURRENT_TASK cho phiên AI
 │  ├─ cicd/                   # GitHub Actions
 │  ├─ gitignore/ gitattributes/
@@ -112,18 +120,19 @@ powershell -ExecutionPolicy Bypass -File .\scripts\04-commit-vault.ps1 -Message 
 
 **Đã có:**
 - Routing engine, agent-first rules, GDD/spec, 2D/3D asset pipeline.
+- Production disciplines: audio, save/settings, input/accessibility, UI/localization, performance, level/camera/feel, QA/analytics, release ops, marketing, legal.
 - Visual QA qua MCP, Git checkpoint, CI/CD Godot → itch.io.
 - Token discipline, fallback cloud free.
 - Skeleton Godot chạy được: `project.godot`, scene, test runner, export presets.
+- Template QA, playtest, store page, press kit, trailer, launch plan, legal/EULA/privacy, Steam/mobile/post-launch, analytics.
+- Prompt 08–15 cho toàn bộ vòng đời từ asset đến hậu launch.
 
-**Chưa có (cần bổ sung trước khi ship thương mại):**
-- Audio pipeline (mix, bus, ducking, license nhạc).
-- Save/load, settings, input rebinding/gamepad.
-- UI/UX accessibility, localization.
-- Performance profiling, QA matrix, human playtest.
-- Marketing/launch (Steam/itch page, trailer, capsule, press kit).
-- Legal/business (EULA, privacy, asset credits, AI disclosure, age rating).
-- CI/CD cho Unity/Phaser, hướng dẫn build mobile/Steam.
+**Còn cần bạn tự làm / kiểm chứng:**
+- Chạy thử skeleton trong Godot thật (máy audit không có `godot`/`blender` trên PATH).
+- CI/CD riêng cho Unity/Phaser (hiện có template Godot; Unity dùng `using-unity`, Phaser dùng build web).
+- Điền nội dung thật cho store/legal/analytics; template chỉ là khung.
+- Kiểm thử trên Steam Deck/mobile thật trước khi phát hành.
+- Cấu hình remote Git để backup vault.
 
 Xem mục "Còn thiếu" trong báo cáo audit gần nhất hoặc `LESSONS_LEARNED.md`.
 

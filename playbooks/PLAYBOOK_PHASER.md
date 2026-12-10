@@ -17,6 +17,8 @@
    - `<VAULT>/catalog/common-skills/gamedev-architect/`
    - `<VAULT>/catalog/common-skills/2d-sprite-tilemap-pipeline/`
    - `<VAULT>/catalog/common-skills/visual-qa-playtest/`
+   - `<VAULT>/catalog/common-skills/qa-git-cicd/`
+   - `<VAULT>/catalog/common-skills/production-disciplines/` (audio, save, input, UI, performance, QA, release, marketing, legal)
    - `<VAULT>/catalog/common-skills/caveman/`
    - `<VAULT>/catalog/engine-packs/phaser-web/phaser-master/` (kèm các file tham chiếu copy từ `<VAULT>/upstream/awesome-gamedev-agent-skills/skills/web-engines/phaser-core/SKILL.md` và `phaser-arcade-physics/SKILL.md` vào `references/`).
 3. **Templates & Git:**
@@ -24,7 +26,13 @@
    - Copy `<VAULT>/templates/specs/FEATURE_SPEC_TEMPLATE.md` → `<PROJECT_DIR>/specs/_TEMPLATE.md`
    - Copy `<VAULT>/templates/agents/CURRENT_TASK.md` → `<PROJECT_DIR>/.agents/CURRENT_TASK.md`
    - Copy `<VAULT>/templates/release/RELEASE_CHECKLIST.md` và `ASSET_CREDITS.md` → `<PROJECT_DIR>/docs/`
+   - Copy `<VAULT>/templates/release/STEAM_CHECKLIST.md`, `MOBILE_CHECKLIST.md`, `POST_LAUNCH.md` → `<PROJECT_DIR>/docs/release/`
    - Copy `<VAULT>/templates/docs/CHANGELOG_TEMPLATE.md` → `<PROJECT_DIR>/docs/CHANGELOG.md`
+   - Copy `<VAULT>/templates/docs/ROADMAP.md`, `BACKLOG.md`, `ARCHITECTURE.md` → `<PROJECT_DIR>/docs/`
+   - Copy `<VAULT>/templates/qa/*` → `<PROJECT_DIR>/docs/qa/`
+   - Copy `<VAULT>/templates/marketing/*` → `<PROJECT_DIR>/docs/marketing/`
+   - Copy `<VAULT>/templates/legal/*` → `<PROJECT_DIR>/docs/legal/`
+   - Copy `<VAULT>/templates/analytics/ANALYTICS_PLAN.md` → `<PROJECT_DIR>/docs/analytics/`
    - Copy `<VAULT>/templates/gitignore/phaser.gitignore` → `<PROJECT_DIR>/.gitignore`
 
 ---

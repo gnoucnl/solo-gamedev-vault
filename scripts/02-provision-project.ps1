@@ -37,7 +37,7 @@ $ErrorActionPreference = "Stop"
 $VaultRoot = Split-Path -Parent $PSScriptRoot
 $UpstreamSkills = Join-Path $VaultRoot "upstream\awesome-gamedev-agent-skills\skills"
 $GodotSkeleton = Join-Path $VaultRoot "templates\godot"
-$VaultVersion = "1.1.0"
+$VaultVersion = "1.2.0"
 
 Write-Host "=== PROVISIONING PROJECT: $ProjectPath ===" -ForegroundColor Cyan
 Write-Host "Engine: $Engine | Dimension: $Dimension | Genre: $(if ($Genre) { $Genre } else { 'None' })" -ForegroundColor Gray
@@ -67,11 +67,12 @@ function Copy-Dir($src, $dst) {
     }
 }
 
-# 2. Copy common skills (Progressive Disclosure - chi giu 6-7 skill goc)
-Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\gamedev-architect") (Join-Path $skillsOut "gamedev-architect")
-Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\visual-qa-playtest")  (Join-Path $skillsOut "visual-qa-playtest")
-Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\qa-git-cicd")        (Join-Path $skillsOut "qa-git-cicd")
-Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\caveman")            (Join-Path $skillsOut "caveman")
+# 2. Copy common skills (Progressive Disclosure - chi giu 6-8 skill goc)
+Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\gamedev-architect")      (Join-Path $skillsOut "gamedev-architect")
+Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\visual-qa-playtest")     (Join-Path $skillsOut "visual-qa-playtest")
+Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\qa-git-cicd")           (Join-Path $skillsOut "qa-git-cicd")
+Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\production-disciplines") (Join-Path $skillsOut "production-disciplines")
+Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\caveman")               (Join-Path $skillsOut "caveman")
 
 if ($Dimension -eq "2d" -or $Dimension -eq "both") {
     Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\2d-sprite-tilemap-pipeline") (Join-Path $skillsOut "2d-sprite-tilemap-pipeline")
@@ -180,16 +181,37 @@ if (-not (Test-Path $gddDst)) {
 }
 Copy-Item (Join-Path $VaultRoot "templates\specs\FEATURE_SPEC_TEMPLATE.md") (Join-Path $specsOut "_TEMPLATE.md") -Force
 
-# 5. Common docs, current task va MCP reference (khong ghi de file da co)
-$commonDocs = @{
-    "RELEASE_CHECKLIST.md" = "templates\release\RELEASE_CHECKLIST.md"
-    "ASSET_CREDITS.md"     = "templates\release\ASSET_CREDITS.md"
-    "CHANGELOG.md"         = "templates\docs\CHANGELOG_TEMPLATE.md"
-}
-foreach ($docName in $commonDocs.Keys) {
-    $dst = Join-Path $docsOut $docName
+# 5. Common docs, production docs, current task va MCP reference (khong ghi de file da co)
+$commonDocs = @(
+    @{ Dest = "RELEASE_CHECKLIST.md";        Src = "templates\release\RELEASE_CHECKLIST.md" }
+    @{ Dest = "ASSET_CREDITS.md";            Src = "templates\release\ASSET_CREDITS.md" }
+    @{ Dest = "CHANGELOG.md";                Src = "templates\docs\CHANGELOG_TEMPLATE.md" }
+    @{ Dest = "ROADMAP.md";                  Src = "templates\docs\ROADMAP.md" }
+    @{ Dest = "BACKLOG.md";                  Src = "templates\docs\BACKLOG.md" }
+    @{ Dest = "ARCHITECTURE.md";             Src = "templates\docs\ARCHITECTURE.md" }
+    @{ Dest = "qa\QA_MATRIX.md";             Src = "templates\qa\QA_MATRIX.md" }
+    @{ Dest = "qa\PLAYTEST_PROTOCOL.md";     Src = "templates\qa\PLAYTEST_PROTOCOL.md" }
+    @{ Dest = "qa\PLAYTEST_NOTES.md";        Src = "templates\qa\PLAYTEST_FORM.md" }
+    @{ Dest = "marketing\STORE_PAGE.md";     Src = "templates\marketing\STORE_PAGE.md" }
+    @{ Dest = "marketing\PRESS_KIT.md";      Src = "templates\marketing\PRESS_KIT.md" }
+    @{ Dest = "marketing\TRAILER_BEAT_SHEET.md"; Src = "templates\marketing\TRAILER_BEAT_SHEET.md" }
+    @{ Dest = "marketing\LAUNCH_PLAN.md";    Src = "templates\marketing\LAUNCH_PLAN.md" }
+    @{ Dest = "legal\LEGAL_CHECKLIST.md";    Src = "templates\legal\LEGAL_CHECKLIST.md" }
+    @{ Dest = "legal\EULA.md";               Src = "templates\legal\EULA_TEMPLATE.md" }
+    @{ Dest = "legal\PRIVACY_POLICY.md";     Src = "templates\legal\PRIVACY_POLICY_TEMPLATE.md" }
+    @{ Dest = "release\STEAM_CHECKLIST.md";  Src = "templates\release\STEAM_CHECKLIST.md" }
+    @{ Dest = "release\MOBILE_CHECKLIST.md"; Src = "templates\release\MOBILE_CHECKLIST.md" }
+    @{ Dest = "release\POST_LAUNCH.md";      Src = "templates\release\POST_LAUNCH.md" }
+    @{ Dest = "analytics\ANALYTICS_PLAN.md"; Src = "templates\analytics\ANALYTICS_PLAN.md" }
+)
+foreach ($doc in $commonDocs) {
+    $dst = Join-Path $docsOut $doc.Dest
     if (-not (Test-Path $dst)) {
-        Copy-Item (Join-Path $VaultRoot $commonDocs[$docName]) $dst
+        $parent = Split-Path -Parent $dst
+        if (-not (Test-Path $parent)) {
+            New-Item -ItemType Directory -Force -Path $parent | Out-Null
+        }
+        Copy-Item (Join-Path $VaultRoot $doc.Src) $dst
     }
 }
 
@@ -226,7 +248,9 @@ Write-Host ""
 if ($Engine -eq "godot4") {
     Write-Host "[INFO] Skeleton Godot: project.godot, scenes/main.tscn, tests/test_runner.gd, export_presets.cfg" -ForegroundColor Gray
 }
-Write-Host "[INFO] Docs: docs/RELEASE_CHECKLIST.md, docs/ASSET_CREDITS.md, docs/CHANGELOG.md" -ForegroundColor Gray
+Write-Host "[INFO] Docs: docs/RELEASE_CHECKLIST.md, ASSET_CREDITS.md, CHANGELOG.md, ROADMAP.md, BACKLOG.md, ARCHITECTURE.md" -ForegroundColor Gray
+Write-Host "[INFO] Production docs: docs/qa/, docs/marketing/, docs/legal/, docs/release/, docs/analytics/" -ForegroundColor Gray
+Write-Host "[INFO] Skill production-disciplines: audio, save, input, UI, performance, QA, release, marketing, legal." -ForegroundColor Gray
 Write-Host "[INFO] Phien AI moi: doc .agents/CURRENT_TASK.md + AGENTS.md + docs/GDD.md + spec hien tai." -ForegroundColor Gray
 Write-Host ""
 Write-Host "[DONE] Da tao xong du an chuan Agent-First tai: $ProjectPath" -ForegroundColor Green

@@ -39,7 +39,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\02-provision-project.ps1 -Pro
 
 Sau đó mở thư mục `ten-game-moi` làm **Workspace** trong Antigravity.
 
-Script tạo sẵn: `AGENTS.md`, 6–7 skill, `docs/GDD.md`, `specs/_TEMPLATE.md`, `.agents/CURRENT_TASK.md`, docs release (`RELEASE_CHECKLIST.md`, `ASSET_CREDITS.md`, `CHANGELOG.md`), và với Godot là skeleton chạy được: `project.godot`, `scenes/main.tscn`, `tests/test_runner.gd`, `export_presets.cfg`, `assets/`.
+Script tạo sẵn: `AGENTS.md`, 7–8 skill, `docs/GDD.md`, `specs/_TEMPLATE.md`, `.agents/CURRENT_TASK.md`, docs production (`docs/qa/`, `docs/marketing/`, `docs/legal/`, `docs/release/`, `docs/analytics/`), và với Godot là skeleton chạy được: `project.godot`, `scenes/main.tscn`, `tests/test_runner.gd`, `export_presets.cfg`, `assets/`.
 
 `.agents/mcp_config.template.json` chỉ là **mẫu tham khảo**; hãy merge các mục cần dùng vào cấu hình MCP thực tế của Antigravity/Cline/Continue, đừng dùng trực tiếp.
 
@@ -55,8 +55,16 @@ Mở thư mục game mới của bạn và đi đúng 5 bước sau cho từng t
 1. **Khóa Ý Tưởng & Vertical Slice:** Dùng mẫu `prompts/01-gdd-and-vertical-slice.md` → AI điền `docs/GDD.md` (1 trang) → **Bạn duyệt**.
 2. **Viết Spec ngắn trước khi code:** Dùng `prompts/02-write-feature-spec.md` → AI tạo `specs/<tinh-nang>.md` → **Bạn duyệt**.
 3. **Mở Chat mới để AI tự làm trọn vẹn:** Dùng `prompts/03-vibe-code-with-mcp.md` → AI tự code GDScript + dùng `godot` MCP dựng scene + tự chạy game chụp ảnh `game_screenshot` → **Bạn xem ảnh/chơi thử và duyệt**.
-4. **Tạo 3D Art đẹp bằng Quy trình 5 Tầng:** Dùng `prompts/04-3d-art-pipeline.md` → AI chốt concept 2D → lấy asset CC0 (Poly Pizza/Poly Haven) hoặc hướng dẫn lấy từ Hugging Face Spaces (TRELLIS.2/Hunyuan3D) → tự dọn lưới, giảm poly, gắn collider `-col` bằng Blender Python → gọi `look` tự soi nhiều góc rồi trình bạn duyệt!
+4. **Tạo 3D Art đẹp bằng Quy trình 5 Tầng:** Dùng `prompts/04-3d-art-pipeline.md` (hoặc `08-2d-art-pipeline.md` cho 2D) → AI chốt concept 2D → lấy asset CC0 (Poly Pizza/Poly Haven) hoặc hướng dẫn lấy từ Hugging Face Spaces (TRELLIS.2/Hunyuan3D) → tự dọn lưới, giảm poly, gắn collider `-col` bằng Blender Python → gọi `look` tự soi nhiều góc rồi trình bạn duyệt!
 5. **Chốt Checkpoint & Tinh chỉnh:** Cứ 1 tính năng chạy ổn là `git commit`. Nếu cảm giác điều khiển chưa sướng, dùng `prompts/05-game-feel-tuning.md`.
+6. **Hoàn thiện hệ thống production:**
+   - `prompts/09-audio-pipeline.md` — SFX/nhạc/mix/license.
+   - `prompts/10-ui-save-settings-input.md` — menu, save, settings, gamepad/rebinding.
+   - `prompts/12-localization-accessibility.md` — đa ngôn ngữ, accessibility.
+7. **Đo & tối ưu:** `prompts/11-performance-profiling.md` — đo baseline trước/sau, không đoán.
+8. **QA & playtest:** `prompts/13-playtest-and-metrics.md` + `docs/qa/QA_MATRIX.md` → sửa S1/S2 trước khi tính là xong.
+9. **Phát hành:** `prompts/14-release-and-store.md` + `docs/release/STEAM_CHECKLIST.md` / `MOBILE_CHECKLIST.md` + `docs/marketing/LAUNCH_PLAN.md`.
+10. **Hậu launch:** `prompts/15-post-launch.md` + `docs/release/POST_LAUNCH.md` → hotfix, phản hồi, bài học.
 
 ---
 

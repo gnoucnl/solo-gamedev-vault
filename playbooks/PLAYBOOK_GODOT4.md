@@ -11,17 +11,18 @@
 
 ---
 
-## 2. Danh sách file cần copy/tạo trong `<PROJECT_DIR>` (chỉ nạp đúng 7 skill gốc!)
+## 2. Danh sách file cần copy/tạo trong `<PROJECT_DIR>` (chỉ nạp đúng 8 skill gốc!)
 
 Để tiết kiệm token khởi động, **KHÔNG** copy cả 16 thư mục Godot vào `.agents/skills/`. Thay vào đó, copy từ Kho Tổng `<VAULT>`:
 
 1. **`AGENTS.md`**: Copy từ `<VAULT>/catalog/engine-packs/godot4/AGENTS.md` vào `<PROJECT_DIR>/AGENTS.md`.
-2. **`.agents/skills/`** (6–7 skill gọn nhẹ tùy 2D/3D):
+2. **`.agents/skills/`** (7–8 skill gọn nhẹ tùy 2D/3D):
    - Copy `<VAULT>/catalog/common-skills/gamedev-architect/` → `<PROJECT_DIR>/.agents/skills/gamedev-architect/`
    - Copy `<VAULT>/catalog/common-skills/3d-asset-pipeline/` → `<PROJECT_DIR>/.agents/skills/3d-asset-pipeline/` *(nếu game có 3D)*
    - Copy `<VAULT>/catalog/common-skills/2d-sprite-tilemap-pipeline/` → `<PROJECT_DIR>/.agents/skills/2d-sprite-tilemap-pipeline/` *(nếu game có 2D)*
    - Copy `<VAULT>/catalog/common-skills/visual-qa-playtest/` → `<PROJECT_DIR>/.agents/skills/visual-qa-playtest/`
    - Copy `<VAULT>/catalog/common-skills/qa-git-cicd/` → `<PROJECT_DIR>/.agents/skills/qa-git-cicd/` *(Git checkpoint, test runner, CI/CD)*
+   - Copy `<VAULT>/catalog/common-skills/production-disciplines/` → `<PROJECT_DIR>/.agents/skills/production-disciplines/` *(audio, save, input, UI, performance, QA, release, marketing, legal — đọc references theo việc)*
    - Copy `<VAULT>/catalog/common-skills/caveman/` → `<PROJECT_DIR>/.agents/skills/caveman/`
    - Copy `<VAULT>/catalog/engine-packs/godot4/godot4-master/` → `<PROJECT_DIR>/.agents/skills/godot4-master/`
    - **Đồng bộ tham chiếu chi tiết từ `upstream/` vào `godot4-master/references/`** (chỉ đọc theo nhu cầu, không load upfront):
@@ -40,13 +41,19 @@
    - Copy `<VAULT>/templates/godot/export_presets.cfg` → `<PROJECT_DIR>/export_presets.cfg` *(preset `web` + `windows`)*
    - Copy `<VAULT>/templates/agents/CURRENT_TASK.md` → `<PROJECT_DIR>/.agents/CURRENT_TASK.md`
    - Copy `<VAULT>/templates/release/RELEASE_CHECKLIST.md` và `ASSET_CREDITS.md` → `<PROJECT_DIR>/docs/`
+   - Copy `<VAULT>/templates/release/STEAM_CHECKLIST.md`, `MOBILE_CHECKLIST.md`, `POST_LAUNCH.md` → `<PROJECT_DIR>/docs/release/`
    - Copy `<VAULT>/templates/docs/CHANGELOG_TEMPLATE.md` → `<PROJECT_DIR>/docs/CHANGELOG.md`
+   - Copy `<VAULT>/templates/docs/ROADMAP.md`, `BACKLOG.md`, `ARCHITECTURE.md` → `<PROJECT_DIR>/docs/`
+   - Copy `<VAULT>/templates/qa/*` → `<PROJECT_DIR>/docs/qa/`
+   - Copy `<VAULT>/templates/marketing/*` → `<PROJECT_DIR>/docs/marketing/`
+   - Copy `<VAULT>/templates/legal/*` → `<PROJECT_DIR>/docs/legal/`
+   - Copy `<VAULT>/templates/analytics/ANALYTICS_PLAN.md` → `<PROJECT_DIR>/docs/analytics/`
    - Nếu làm 3D, copy `<VAULT>/blender-scripts/*.py` → `<PROJECT_DIR>/tools/blender/`
 4. **Git & CI/CD:**
    - Copy `<VAULT>/templates/gitignore/godot4.gitignore` → `<PROJECT_DIR>/.gitignore`
    - Copy `<VAULT>/templates/gitattributes/godot4.gitattributes` → `<PROJECT_DIR>/.gitattributes`
    - Copy `<VAULT>/templates/cicd/godot-ci-itch.yml` → `<PROJECT_DIR>/.github/workflows/godot-ci-itch.yml`
-5. **Manifest phiên bản:** Tạo `<PROJECT_DIR>/.agents/vault-manifest.json` ghi `engine: "godot4"`, `mode: "2d/3d"`, `vaultVersion: "1.1.0"`.
+5. **Manifest phiên bản:** Tạo `<PROJECT_DIR>/.agents/vault-manifest.json` ghi `engine: "godot4"`, `mode: "2d/3d"`, `vaultVersion: "1.2.0"`.
 
 ---
 

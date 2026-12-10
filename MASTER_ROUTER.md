@@ -24,7 +24,7 @@ Hỏi (nếu người dùng chưa nói rõ) hoặc nhận diện từ thư mục
 
 * **Chuẩn bị upstream (chỉ lần đầu):** Nếu `upstream/` chưa có, chạy `scripts/00-fetch-upstream.ps1` (clone 2 repo nguồn mở). `upstream/` không được track trong Git của vault.
 * **Ưu tiên Script 0-token:** Nếu người dùng đang ở trên Windows PowerShell và chưa khởi tạo dự án, có thể chạy `scripts/02-provision-project.ps1` để copy khung chuẩn trong 1 giây mà không tốn token AI. Script tạo sẵn `AGENTS.md`, skill, GDD/spec, skeleton Godot, `CURRENT_TASK.md`, docs release và CI/CD.
-* **Nếu AI tự cài vào dự án có sẵn:** Đọc đúng **1 file Playbook** ở bảng trên, copy đúng phần được chỉ định (tối đa 6–7 thư mục skill gọn nhẹ vào `.agents/skills/` của dự án, dùng `references/` để ẩn chi tiết nặng).
+* **Nếu AI tự cài vào dự án có sẵn:** Đọc đúng **1 file Playbook** ở bảng trên, copy đúng phần được chỉ định (tối đa 7–8 thư mục skill gọn nhẹ vào `.agents/skills/` của dự án, dùng `references/` để ẩn chi tiết nặng).
 * **Không cài trùng với Global:**
   * Đã có sẵn global trên Antigravity: `Context7`, `using-unity` (33 skill Unity), `godot` MCP, `blender` MCP, `gemini-api`.
   * Nếu bật `caveman` ở dự án thì không cài thêm bản trùng ở global.
@@ -35,7 +35,9 @@ Hỏi (nếu người dùng chưa nói rõ) hoặc nhận diện từ thư mục
 
 * **Quy tắc dành cho AI khi mở chính vault:** `AGENTS.md` (đọc trước, không quét `upstream/`).
 * **Hướng dẫn sử dụng & cập nhật cho người mới:** `SETUP_AND_UPDATE_GUIDE.md`
-* **Bộ Prompt mẫu thực chiến (GDD → Spec → MCP → Feel → Debug → Handoff):** `prompts/`
+* **Bộ Prompt mẫu thực chiến (GDD → Spec → MCP → Art/Audio → Feel → UI/Save → Performance → Localization → QA → Release → Post-launch):** `prompts/` (01–15)
+* **Production disciplines (audio, save, input, UI, performance, level/camera, QA, release, marketing, legal):** `catalog/common-skills/production-disciplines/`
+* **Template QA / marketing / legal / release / analytics:** `templates/qa/`, `templates/marketing/`, `templates/legal/`, `templates/release/`, `templates/analytics/`
 * **Kinh nghiệm tích lũy qua các dự án:** `LESSONS_LEARNED.md`
 * **Cấu hình AI Cloud Free dự phòng khi hết Quota:** `templates/mcp/FALLBACK_CLOUD_FREE.md`
 * **Backup vault:** `scripts/04-commit-vault.ps1` (commit + push nếu có remote).

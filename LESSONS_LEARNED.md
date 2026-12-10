@@ -26,5 +26,11 @@ Mỗi khi hoàn thành 1 tính năng khó, sửa được 1 lỗi "xương máu"
 - **Tên preset quyết định thư mục export:** Action tạo `exports/<tên-preset>/`. Đặt tên `web` và `windows` (chữ thường) để khớp lệnh `butler push exports/web` / `exports/windows`.
 - **Secrets không dùng trực tiếp trong `if:`:** Gán `BUTLER_API_KEY` qua `env:` rồi kiểm tra `[ -z "${BUTLER_API_KEY:-}" ]` trong `run:`.
 
+## 6. Production Disciplines (Audio, Save, UI, QA)
+- **Save không có `version` là nợ kỹ thuật:** Ngay từ save đầu tiên phải có `version` + hàm migrate; nếu không, mỗi lần đổi schema sẽ mất save người chơi.
+- **Không hardcode chuỗi/UI:** Dùng key i18n từ đầu; chừa chỗ text dài +30–50% và test pseudo-localization trước khi dịch thật.
+- **Không tối ưu theo cảm giác:** Ghi frame time/draw call/memory trước và sau; chỉ sửa khi có số đo.
+- **Playtest 5 người lạ > 50 ý kiến đoán:** Quan sát im lặng, ghi chỗ dừng/bỏ cuộc, tổng hợp 3–5 vấn đề lớn.
+
 ---
 *(Thêm bài học mới từ các dự án của bạn ở bên dưới dòng này)*
