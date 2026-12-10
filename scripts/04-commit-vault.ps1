@@ -73,3 +73,7 @@ try {
 } finally {
     Pop-Location
 }
+
+# Luon ket thuc bang 0 khi moi buoc da OK; neu khong, PowerShell co the thua ke
+# $LASTEXITCODE = 1 cua `git diff --cached --quiet` (vi du khi co thay doi).
+exit 0
