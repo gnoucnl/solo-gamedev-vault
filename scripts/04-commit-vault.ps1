@@ -2,12 +2,19 @@
 .SYNOPSIS
   Commit (va push neu co remote) thay doi cua vault de backup.
 
+.PARAMETER Message
+  Commit message.
+
+.PARAMETER SkipVerify
+  Bo qua buoc kiem tra vault (05-verify-vault.ps1). Chi dung khi dang sua do.
+
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\scripts\04-commit-vault.ps1 -Message "feat: add audio skill"
 #>
 
 param(
-    [string]$Message = "chore: update vault"
+    [string]$Message = "chore: update vault",
+    [switch]$SkipVerify
 )
 
 $ErrorActionPreference = "Stop"
@@ -23,6 +30,18 @@ try {
     if (-not (Get-Command "git" -ErrorAction SilentlyContinue)) {
         Write-Host "[ERR] Khong tim thay git." -ForegroundColor Red
         exit 1
+    }
+
+    # Chan commit khi vault lech version / gay link / thieu file nguon.
+    if (-not $SkipVerify) {
+        $verify = Join-Path $PSScriptRoot "05-verify-vault.ps1"
+        if (Test-Path $verify) {
+            & $verify -Quiet
+            if ($LASTEXITCODE -ne 0) {
+                Write-Host "[ERR] 05-verify-vault.ps1 bao loi. Sua truoc khi commit (hoac dung -SkipVerify)." -ForegroundColor Red
+                exit 1
+            }
+        }
     }
 
     git add -A

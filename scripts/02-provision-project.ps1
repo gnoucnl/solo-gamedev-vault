@@ -37,7 +37,7 @@ $ErrorActionPreference = "Stop"
 $VaultRoot = Split-Path -Parent $PSScriptRoot
 $UpstreamSkills = Join-Path $VaultRoot "upstream\awesome-gamedev-agent-skills\skills"
 $GodotSkeleton = Join-Path $VaultRoot "templates\godot"
-$VaultVersion = "1.3.0"
+$VaultVersion = "1.4.0"
 
 Write-Host "=== PROVISIONING PROJECT: $ProjectPath ===" -ForegroundColor Cyan
 Write-Host "Engine: $Engine | Dimension: $Dimension | Genre: $(if ($Genre) { $Genre } else { 'None' })" -ForegroundColor Gray
@@ -88,6 +88,11 @@ if ($Dimension -eq "3d" -or $Dimension -eq "both") {
     New-Item -ItemType Directory -Force -Path $blenderOut | Out-Null
     Copy-Item -Path (Join-Path $VaultRoot "blender-scripts\*.py") -Destination $blenderOut -Force
 }
+
+# i18n tooling (dung chung moi engine): sinh pseudo-locale + bao cao chuoi dai
+$i18nOut = Join-Path $ProjectPath "tools\i18n"
+New-Item -ItemType Directory -Force -Path $i18nOut | Out-Null
+Copy-Item (Join-Path $VaultRoot "scripts\pseudo-localize.py") (Join-Path $i18nOut "pseudo_localize.py") -Force
 
 # Optional Genre reference inside gamedev-architect/references/
 if ($Genre) {
@@ -156,6 +161,9 @@ switch ($Engine) {
         Copy-Item (Join-Path $VaultRoot "catalog\engine-packs\unity6\AGENTS.md") (Join-Path $ProjectPath "AGENTS.md") -Force
         Copy-Item (Join-Path $VaultRoot "templates\gitignore\unity6.gitignore") (Join-Path $ProjectPath ".gitignore") -Force
         Copy-Item (Join-Path $VaultRoot "templates\gitattributes\unity6.gitattributes") (Join-Path $ProjectPath ".gitattributes") -Force
+        $ghDir = Join-Path $ProjectPath ".github\workflows"
+        New-Item -ItemType Directory -Force -Path $ghDir | Out-Null
+        Copy-Item (Join-Path $VaultRoot "templates\cicd\unity-ci.yml") (Join-Path $ghDir "unity-ci.yml") -Force
         Write-Host "[INFO] Unity 6 dung chung voi plugin global 'using-unity' da cai san." -ForegroundColor Yellow
     }
     "phaser" {
@@ -171,6 +179,9 @@ switch ($Engine) {
             }
         }
         Copy-Item (Join-Path $VaultRoot "templates\gitignore\phaser.gitignore") (Join-Path $ProjectPath ".gitignore") -Force
+        $ghDir = Join-Path $ProjectPath ".github\workflows"
+        New-Item -ItemType Directory -Force -Path $ghDir | Out-Null
+        Copy-Item (Join-Path $VaultRoot "templates\cicd\phaser-ci.yml") (Join-Path $ghDir "phaser-ci.yml") -Force
     }
 }
 
@@ -189,6 +200,7 @@ $commonDocs = @(
     @{ Dest = "ROADMAP.md";                  Src = "templates\docs\ROADMAP.md" }
     @{ Dest = "BACKLOG.md";                  Src = "templates\docs\BACKLOG.md" }
     @{ Dest = "ARCHITECTURE.md";             Src = "templates\docs\ARCHITECTURE.md" }
+    @{ Dest = "STYLE_BIBLE.md";              Src = "templates\docs\STYLE_BIBLE.md" }
     @{ Dest = "qa\QA_MATRIX.md";             Src = "templates\qa\QA_MATRIX.md" }
     @{ Dest = "qa\PLAYTEST_PROTOCOL.md";     Src = "templates\qa\PLAYTEST_PROTOCOL.md" }
     @{ Dest = "qa\PLAYTEST_NOTES.md";        Src = "templates\qa\PLAYTEST_FORM.md" }
@@ -220,6 +232,14 @@ if (-not (Test-Path $currentTaskDst)) {
     Copy-Item (Join-Path $VaultRoot "templates\agents\CURRENT_TASK.md") $currentTaskDst
 }
 
+# Steamworks chi co y nghia voi ban desktop (Godot/Unity), khong copy cho Phaser.
+if ($Engine -ne "phaser") {
+    $steamDst = Join-Path $docsOut "release\STEAMWORKS_GODOT.md"
+    if (-not (Test-Path $steamDst)) {
+        Copy-Item (Join-Path $VaultRoot "templates\release\STEAMWORKS_GODOT.md") $steamDst
+    }
+}
+
 $mcpTemplateDst = Join-Path $ProjectPath ".agents\mcp_config.template.json"
 if (-not (Test-Path $mcpTemplateDst)) {
     Copy-Item (Join-Path $VaultRoot "templates\mcp\mcp_config.template.json") $mcpTemplateDst
@@ -248,9 +268,13 @@ Write-Host ""
 if ($Engine -eq "godot4") {
     Write-Host "[INFO] Skeleton Godot: project.godot, scenes/main.tscn, tests/test_runner.gd, export_presets.cfg" -ForegroundColor Gray
 }
-Write-Host "[INFO] Docs: docs/RELEASE_CHECKLIST.md, ASSET_CREDITS.md, CHANGELOG.md, ROADMAP.md, BACKLOG.md, ARCHITECTURE.md" -ForegroundColor Gray
+Write-Host "[INFO] Docs: docs/RELEASE_CHECKLIST.md, ASSET_CREDITS.md, STYLE_BIBLE.md, CHANGELOG.md, ROADMAP.md, BACKLOG.md, ARCHITECTURE.md" -ForegroundColor Gray
 Write-Host "[INFO] Production docs: docs/qa/, docs/marketing/, docs/legal/, docs/release/, docs/analytics/" -ForegroundColor Gray
 Write-Host "[INFO] Skill production-disciplines: audio, save, input, UI, performance, QA, release, marketing, legal." -ForegroundColor Gray
+Write-Host "[INFO] Tools: tools/i18n/pseudo_localize.py (pseudo-locale), .github/workflows/ (CI theo engine)." -ForegroundColor Gray
+if ($Dimension -eq "3d" -or $Dimension -eq "both") {
+    Write-Host "[INFO] Blender: tools/blender/cleanup_and_export_glb.py, bake_high_to_low.py, validate_asset.py (QA tris/texture/UV/collider)." -ForegroundColor Gray
+}
 Write-Host "[INFO] Phien AI moi: doc .agents/CURRENT_TASK.md + AGENTS.md + docs/GDD.md + spec hien tai." -ForegroundColor Gray
 Write-Host ""
 Write-Host "[DONE] Da tao xong du an chuan Agent-First tai: $ProjectPath" -ForegroundColor Green

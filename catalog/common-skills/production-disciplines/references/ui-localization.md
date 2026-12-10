@@ -29,6 +29,20 @@ Boot → Main Menu → Play → Pause → Settings
 - RTL (Ả Rập/Do Thái) nếu nhắm; layout phải mirror.
 - Số/ngày/tiền tệ dùng locale.
 
+### 3b. Sinh pseudo-locale tự động
+
+```powershell
+# Sinh locale giả (+40% độ dài, giữ nguyên {placeholder}) từ CSV/JSON/PO
+python tools/i18n/pseudo_localize.py --in strings.csv --out qps.csv --expand 0.4
+
+# Chỉ báo cáo chuỗi dài nhất + cảnh báo chuỗi dài bất thường
+python tools/i18n/pseudo_localize.py --in strings.csv --check --max-ratio 0.5
+```
+
+- Chạy game ở locale `qps` rồi soi từng màn hình: text bị cắt, button phình, tooltip tràn.
+- Sửa layout **trước khi** trả tiền dịch; đây là bước rẻ nhất.
+- `--wrap "⟦{text}⟧"` giúp nhìn ra ngay chuỗi nào chưa được dịch.
+
 ## 4. Test
 
 - [ ] Pseudo-localization: thay chữ bằng `[!!! Lorem !!!]` xem có tràn không.
@@ -39,7 +53,6 @@ Boot → Main Menu → Play → Pause → Settings
 - [ ] Tỉ lệ màn hình lạ không vỡ layout.
 
 ## 5. Engine notes (Godot 4.7+)
-
 - **Control offset transforms**: animate button mà không phá container.
 - **Landmark navigation** cho screen reader; đặt tên/role cho control.
 - **VirtualJoystick** có sẵn cho mobile; test safe area và kích thước chạm.

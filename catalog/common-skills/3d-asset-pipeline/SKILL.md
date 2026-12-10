@@ -84,13 +84,23 @@ Model AI sinh ra thường có hàng chục nghìn tam giác rối, đỉnh trù
 
 1. Gọi `look` ở tối thiểu 2–3 góc (chính diện, nghiêng 3/4, cận cảnh nếu cần).
 2. **Mẹo tiết kiệm token:** Truyền `max_size` vừa phải (512–768px) khi tự kiểm tra; chỉ render ảnh rõ hơn lúc trình người dùng duyệt cuối.
-3. Tự kiểm tra theo checklist `references/art-direction-qa.md`:
+3. **Tự kiểm tra theo checklist `references/art-direction-qa.md`:**
    - Có bị thủng mặt, mặt tối đen (ngược normal), lơ lửng khỏi sàn, hay sai tỷ lệ so với hộp chuẩn 1.8m không?
    - Có khớp style bible (3 tính từ, palette, silhouette) không?
    - Có vượt budget tris/texture/material không?
    - Nếu lỗi → AI tự sửa bằng `execute_blender_code` rồi `look` lại.
    - Đạt chuẩn → **Chụp ảnh gửi người dùng duyệt ("Duyệt mẫu 3D này chưa?")**.
-4. Không duyệt asset chỉ vì "trông ổn" ở góc đẹp; phải xem ở khoảng cách gameplay và trong scene thật.
+4. **Chạy QA số học trước khi duyệt** (đừng chỉ nhìn):
+   ```powershell
+   blender --background --factory-startup --python-exit-code 1 `
+     --python tools/blender/validate_asset.py -- `
+     --input assets/3d/ten-asset.glb --max-tris 3000 --height 1.8 --require-collider `
+     --json docs/qa/asset-report.json
+   ```
+   - `validate_asset.py` chặn: vượt tris, quá nhiều material, texture quá lớn, thiếu UV, normal/non-manifold, scale chưa apply, origin không ở sàn, sai chiều cao, thiếu `-col`, collider quá chi tiết.
+   - Exit code 1 = FAIL, phải sửa. `--strict` biến WARN thành FAIL nếu muốn cực kỳ khắt khe.
+   - Khi chạy headless luôn thêm `--python-exit-code 1`, nếu không Blender trả exit 0 dù script lỗi.
+5. Không duyệt asset chỉ vì "trông ổn" ở góc đẹp; phải xem ở khoảng cách gameplay và trong scene thật.
 
 ---
 

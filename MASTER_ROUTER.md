@@ -35,6 +35,10 @@ Hỏi (nếu người dùng chưa nói rõ) hoặc nhận diện từ thư mục
 
 * **Quy tắc dành cho AI khi mở chính vault:** `AGENTS.md` (đọc trước, không quét `upstream/`).
 * **Hướng dẫn sử dụng & cập nhật cho người mới:** `SETUP_AND_UPDATE_GUIDE.md`
+* **15 phút đầu tiên:** `QUICKSTART.md`
+* **Kiểm tra vault trước khi commit:** `scripts/05-verify-vault.ps1` (version, link, frontmatter, provisioning, secret)
+* **QA asset 3D tự động:** `blender-scripts/validate_asset.py` (tris/texture/UV/normal/origin/collider)
+* **Pseudo-localization:** `scripts/pseudo-localize.py` (phát hiện UI tràn trước khi dịch thật)
 * **Bộ Prompt mẫu thực chiến (GDD → Spec → MCP → Art/Audio → Feel → UI/Save → Performance → Localization → QA → Release → Post-launch):** `prompts/` (01–15)
 * **Production disciplines (audio, save, input, UI, performance, level/camera, QA, release, marketing, legal):** `catalog/common-skills/production-disciplines/`
 * **Template QA / marketing / legal / release / analytics:** `templates/qa/`, `templates/marketing/`, `templates/legal/`, `templates/release/`, `templates/analytics/`

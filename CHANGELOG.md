@@ -2,6 +2,31 @@
 
 All notable changes to the vault are documented here.
 
+## [1.4.0] - 2026-12-10
+
+### Added
+- `scripts/05-verify-vault.ps1`: kiểm tra version, link markdown nội bộ, frontmatter skill + reference, file nguồn provisioning, thứ tự prompt, `upstream/` bị track, file secret.
+- `blender-scripts/validate_asset.py`: QA số học cho asset 3D (tris, material, texture, UV, non-manifold, scale/rotation chưa apply, origin, chiều cao, bone, collider `-col`); hỗ trợ `--input`, `--json`, `--strict`.
+- `templates/docs/STYLE_BIBLE.md`: style bible 1 trang (tính từ, palette hex, silhouette, tỷ lệ mét, shader, ngân sách, quy tắc duyệt).
+- `scripts/pseudo-localize.py` (copy vào `tools/i18n/pseudo_localize.py`): sinh pseudo-locale từ CSV/JSON/PO, giữ placeholder, báo cáo chuỗi dài.
+- `templates/cicd/unity-ci.yml` (GameCI test + build) và `templates/cicd/phaser-ci.yml` (lint/test/build/deploy).
+- `templates/release/STEAMWORKS_GODOT.md`: Steam init, achievement/stat, cloud save, Steam Deck, lỗi thường gặp.
+- `QUICKSTART.md`: lộ trình 15 phút cho người mới.
+- `.github/workflows/vault-check.yml`: CI kiểm tra vault, parse PowerShell/Python, smoke test pseudo-locale và provisioning 3 engine.
+- Audio reference: tool stack 0đ, loudness target (LUFS/dBTP), định dạng theo nền tảng, khi nào cần FMOD/Wwise.
+- UI/localization reference: mục 3b dùng `pseudo_localize.py` trước khi dịch thật.
+
+### Changed
+- `templates/godot/export_presets.cfg`: `vram_texture_compression/for_mobile=false` — Godot 4.7.2 báo "configuration errors" và không export Web nếu bật.
+- `scripts/04-commit-vault.ps1`: tự chạy `05-verify-vault.ps1` trước khi commit (`-SkipVerify` để bỏ qua).
+- `scripts/02-provision-project.ps1`: copy `STYLE_BIBLE.md`, `STEAMWORKS_GODOT.md` (trừ Phaser), `tools/i18n/`, CI theo engine; `vaultVersion` = `1.4.0`.
+- `3d-asset-pipeline/SKILL.md` và `prompts/04-3d-art-pipeline.md`: thêm bước chạy `validate_asset.py` + `--python-exit-code 1`, gate theo báo cáo JSON.
+- `README.md`, `MASTER_ROUTER.md`, `SETUP_AND_UPDATE_GUIDE.md`, `AI_AGENT_BOOTSTRAP.md`, `playbooks/PLAYBOOK_GODOT4.md`: cập nhật version 1.4.0, script/tool mới, kết quả kiểm chứng runtime.
+
+### Verified
+- Godot 4.7.2: import, `tests/test_runner.gd`, export Web (9 file ~40 MB) và Windows (~109 MB).
+- Blender 5.2.5: `validate_asset.py`, `cleanup_and_export_glb.py`, `bake_high_to_low.py`.
+
 ## [1.3.0] - 2026-12-10
 
 ### Added

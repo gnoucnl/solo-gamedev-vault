@@ -39,7 +39,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\02-provision-project.ps1 -Pro
 
 Sau đó mở thư mục `ten-game-moi` làm **Workspace** trong Antigravity.
 
-Script tạo sẵn: `AGENTS.md`, 7–8 skill, `docs/GDD.md`, `specs/_TEMPLATE.md`, `.agents/CURRENT_TASK.md`, docs production (`docs/qa/`, `docs/marketing/`, `docs/legal/`, `docs/release/`, `docs/analytics/`), và với Godot là skeleton chạy được: `project.godot`, `scenes/main.tscn`, `tests/test_runner.gd`, `export_presets.cfg`, `assets/`.
+Script tạo sẵn: `AGENTS.md`, 7–8 skill, `docs/GDD.md`, `docs/STYLE_BIBLE.md`, `specs/_TEMPLATE.md`, `.agents/CURRENT_TASK.md`, docs production (`docs/qa/`, `docs/marketing/`, `docs/legal/`, `docs/release/`, `docs/analytics/`), `tools/i18n/pseudo_localize.py`, CI theo engine (`.github/workflows/`), và với Godot là skeleton chạy được: `project.godot`, `scenes/main.tscn`, `tests/test_runner.gd`, `export_presets.cfg`, `assets/`.
 
 `.agents/mcp_config.template.json` chỉ là **mẫu tham khảo**; hãy merge các mục cần dùng vào cấu hình MCP thực tế của Antigravity/Cline/Continue, đừng dùng trực tiếp.
 
@@ -55,7 +55,7 @@ Mở thư mục game mới của bạn và đi đúng 5 bước sau cho từng t
 1. **Khóa Ý Tưởng & Vertical Slice:** Dùng mẫu `prompts/01-gdd-and-vertical-slice.md` → AI điền `docs/GDD.md` (1 trang) → **Bạn duyệt**.
 2. **Viết Spec ngắn trước khi code:** Dùng `prompts/02-write-feature-spec.md` → AI tạo `specs/<tinh-nang>.md` → **Bạn duyệt**.
 3. **Mở Chat mới để AI tự làm trọn vẹn:** Dùng `prompts/03-vibe-code-with-mcp.md` → AI tự code GDScript + dùng `godot` MCP dựng scene + tự chạy game chụp ảnh `game_screenshot` → **Bạn xem ảnh/chơi thử và duyệt**.
-4. **Tạo 3D Art đẹp bằng Quy trình 5 Tầng:** Dùng `prompts/04-3d-art-pipeline.md` (hoặc `08-2d-art-pipeline.md` cho 2D) → AI chốt concept 2D → lấy asset CC0 (Poly Pizza/Poly Haven/Quaternius) hoặc chọn AI 3D theo license/VRAM (TRELLIS.2 MIT cần ~24GB; Meshy/Tripo có low-poly/rig nhưng free tier không dùng thương mại; Hunyuan3D 2.1 loại trừ EU/UK/KR) → tự dọn lưới, giảm poly, gắn collider `-col` bằng Blender Python → gọi `look` tự soi nhiều góc + checklist QA rồi trình bạn duyệt!
+4. **Tạo 3D Art đẹp bằng Quy trình 5 Tầng:** Dùng `prompts/04-3d-art-pipeline.md` (hoặc `08-2d-art-pipeline.md` cho 2D) → AI chốt concept 2D + `docs/STYLE_BIBLE.md` → lấy asset CC0 (Poly Pizza/Poly Haven/Quaternius) hoặc chọn AI 3D theo license/VRAM (TRELLIS.2 MIT cần ~24GB; Meshy/Tripo có low-poly/rig nhưng free tier không dùng thương mại; Hunyuan3D 2.1 loại trừ EU/UK/KR) → tự dọn lưới, giảm poly, gắn collider `-col` bằng Blender Python → chạy `tools/blender/validate_asset.py` để QA số học (tris/texture/UV/normal/origin) + gọi `look` tự soi nhiều góc rồi trình bạn duyệt!
 5. **Chốt Checkpoint & Tinh chỉnh:** Cứ 1 tính năng chạy ổn là `git commit`. Nếu cảm giác điều khiển chưa sướng, dùng `prompts/05-game-feel-tuning.md`.
 6. **Hoàn thiện hệ thống production:**
    - `prompts/09-audio-pipeline.md` — SFX/nhạc/mix/license.
@@ -95,5 +95,11 @@ Mở thư mục game mới của bạn và đi đúng 5 bước sau cho từng t
   ```powershell
   powershell -ExecutionPolicy Bypass -File .\scripts\04-commit-vault.ps1 -Message "chore: update vault"
   ```
+  Script tự chạy `05-verify-vault.ps1` trước khi commit (bỏ qua bằng `-SkipVerify` chỉ khi đang sửa dở).
   Nếu chưa có remote: `git remote add origin <URL>` rồi `git push -u origin main`.
+* Kiểm tra sức khỏe vault bất cứ lúc nào:
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\scripts\05-verify-vault.ps1
+  ```
+  Bắt: version lệch, link markdown gãy, skill thiếu frontmatter/reference, file nguồn provisioning không tồn tại, `upstream/` bị track, file secret.
 * Để lưu kinh nghiệm sửa lỗi từ các game bạn đã làm về Kho Tổng: dùng `/learn` hoặc ghi 2–3 dòng vào [`LESSONS_LEARNED.md`](./LESSONS_LEARNED.md).

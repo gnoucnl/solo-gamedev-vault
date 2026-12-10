@@ -1,0 +1,74 @@
+# Phaser / Web CI — lint, test, build, deploy
+# Dat file tai: .github/workflows/phaser-ci.yml
+#
+# Gia dinh project co: package.json voi scripts build + test, va output vao dist/.
+# Sua lai ten script cho khop voi project thuc te.
+
+name: phaser-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: phaser-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      # Lint/test co the chua co luc moi tao project -> khong chan build.
+      - name: Lint
+        run: npm run lint --if-present
+
+      - name: Test
+        run: npm test --if-present
+
+      - name: Build
+        run: npm run build
+
+      - name: Kiem tra dist ton tai
+        run: test -d dist || (echo "Khong thay dist/. Kiem tra vite/webpack config." && exit 1)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: dist
+          retention-days: 14
+
+  deploy-itch:
+    # Chi deploy khi push main va da co secret BUTLER_API_KEY.
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: dist
+
+      - name: Kiem tra secret
+        id: check
+        run: echo "ok=${{ secrets.BUTLER_API_KEY != '' }}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish len itch.io
+        if: steps.check.outputs.ok == 'true'
+        uses: yeslayla/butler-publish-itchio-action@v1
+        env:
+          BUTLER_CREDENTIALS: ${{ secrets.BUTLER_API_KEY }}
+          CHANNEL: html5
+          ITCH_GAME: your-game-slug
+          ITCH_USER: your-itch-username
+          PACKAGE: dist

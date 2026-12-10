@@ -39,7 +39,37 @@ Master
 - Ghi vào `docs/ASSET_CREDITS.md`: tên, tác giả, URL, license, dùng ở đâu.
 - Nhạc CC BY phải credit trong game hoặc file CREDITS kèm build.
 
-## 5. Checklist
+## 5. Tool stack (0đ → chuyên nghiệp)
+
+| Việc | Miễn phí | Khi cần nâng cấp |
+| :--- | :--- | :--- |
+| SFX retro/UI | **jsfxr / sfxr / Bfxr** (sinh 8-bit), **ChipTone** | Thuê pack SFX hoặc record thật |
+| SFX chỉnh sửa | **Audacity** (cắt silence, normalize, fade) | Reaper (license $60, nhẹ) |
+| Nhạc loop | **LMMS**, **Bosca Ceoil**, **BeepBox** | Thuê composer / mua pack |
+| Nhạc/ambience có sẵn | **Free Music Archive (CC0/CC BY)**, **OpenGameArt**, **Pixabay** (đọc license từng file) | Artlist/Epidemic (trả phí) |
+| Mix & master | Audacity + chain limiter | iZotope / FabFilter |
+| Middleware | Không cần cho game nhỏ | **FMOD** (free < $200k doanh thu) hoặc **Wwise** (free < 500 assets) |
+
+- **Quy tắc:** đừng bắt đầu bằng middleware. Chỉ thêm FMOD/Wwise khi có ≥ 3 trạng thái nhạc động, hàng trăm SFX, hoặc cần occlusion/reverb vùng.
+- Mọi file nhạc/SFX phải qua **cùng một bước normalize** để không phải chỉnh volume từng cái trong engine.
+
+## 6. Loudness & định dạng
+
+| Loại | Loudness | True peak | Định dạng khuyến nghị |
+| :--- | :--- | :--- | :--- |
+| Music | -14 → -18 LUFS | ≤ -1 dBTP | `.ogg` (Vorbis) hoặc `.opus` |
+| SFX ngắn | -12 → -16 LUFS | ≤ -1 dBTP | `.wav` (PCM 16-bit) khi dev, `.ogg` khi build |
+| UI click | -18 → -22 LUFS | ≤ -1 dBTP | `.wav` ngắn (< 150ms) |
+| Voice | -16 → -18 LUFS | ≤ -1 dBTP | `.ogg` mono |
+| Ambience loop | -20 → -24 LUFS | ≤ -1 dBTP | `.ogg` |
+
+- **Đừng normalize mọi thứ về 0 dBFS** — sẽ clip khi nhiều âm thanh chồng.
+- Web: tổng dung lượng audio nên < 5–10 MB cho bản jam; dùng `.ogg`/`.opus`.
+- Di động: tránh file > 1 MB cho SFX lặp; giải mã tốn CPU.
+- Sample rate 44.1 kHz là đủ; 48 kHz nếu làm video/trailer.
+- Đặt tên: `sfx_player_jump_01.ogg`, `music_level_forest_loop.ogg` — có prefix bus.
+
+## 7. Checklist
 
 - [ ] Có bus Music/SFX/UI/Ambience và volume slider hoạt động.
 - [ ] Mute hoạt động, không bị reset khi chuyển scene.

@@ -4,13 +4,15 @@ Bộ khung **quy trình + skill + template** để làm game indie với AI agen
 
 > **Đây không phải một project game.** Đây là kho tài nguyên dùng để tạo ra các project game riêng. Mỗi game mới sẽ được provision ra một thư mục riêng, có `AGENTS.md`, skill, GDD/spec, skeleton và CI/CD của nó.
 
-- **Phiên bản:** `1.3.0`
+- **Phiên bản:** `1.4.0`
 - **Trạng thái:** đủ để prototype, vertical slice và tiến tới phát hành thương mại nhỏ; xem [Phạm vi](#5-phạm-vi).
 - **Engine hỗ trợ:** Godot 4 (mặc định), Unity 6, Phaser, engine khác.
 
 ---
 
 ## 1. Bắt đầu nhanh
+
+> **Mới hoàn toàn?** Đọc [`QUICKSTART.md`](./QUICKSTART.md) trước — lộ trình 15 phút từ cài đặt đến project chạy được.
 
 ### 1.1. Lấy upstream (chỉ lần đầu, hoặc sau khi clone vault)
 
@@ -38,6 +40,15 @@ powershell -ExecutionPolicy Bypass -File .\scripts\02-provision-project.ps1 `
 ```
 
 Sau đó mở thư mục game mới làm workspace và đọc `AGENTS.md` + `docs/GDD.md` của project đó.
+
+### 1.3b. Kiểm tra vault trước khi commit
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\05-verify-vault.ps1
+```
+
+Bắt lệch version, link gãy, skill thiếu frontmatter/reference, thiếu file nguồn provisioning.
+`04-commit-vault.ps1` tự chạy bước này trước khi commit.
 
 ### 1.4. Quy trình làm việc
 
@@ -69,20 +80,21 @@ solo-gamedev-vault/
 │  ├─ common-skills/          # Skill dùng chung (architect, art, QA, production-disciplines, caveman...)
 │  └─ engine-packs/           # AGENTS.md + skill riêng từng engine
 ├─ templates/
-│  ├─ docs/                   # GDD, CHANGELOG, ROADMAP, BACKLOG, ARCHITECTURE
+│  ├─ docs/                   # GDD, CHANGELOG, ROADMAP, BACKLOG, ARCHITECTURE, STYLE_BIBLE
 │  ├─ specs/                  # Feature spec
 │  ├─ godot/                  # Skeleton Godot: project.godot, scene, test, export presets
 │  ├─ qa/                     # QA matrix, playtest protocol/form
 │  ├─ marketing/              # Store page, press kit, trailer, launch plan
 │  ├─ legal/                  # Legal checklist, EULA, privacy policy
-│  ├─ release/                # Release/Steam/Mobile/Post-launch checklist
+│  ├─ release/                # Release/Steam/Steamworks/Mobile/Post-launch checklist
 │  ├─ analytics/              # Analytics plan
 │  ├─ agents/                 # CURRENT_TASK cho phiên AI
-│  ├─ cicd/                   # GitHub Actions
+│  ├─ cicd/                   # GitHub Actions: Godot, Unity, Phaser
 │  ├─ gitignore/ gitattributes/
 │  └─ mcp/                    # Cấu hình MCP tham khảo + fallback cloud free
-├─ scripts/                   # 00 fetch upstream, 01 check tools, 02 provision, 03 update, 04 backup
-├─ blender-scripts/           # bpy cleanup/bake/export
+├─ scripts/                   # 00 fetch, 01 check tools, 02 provision, 03 update, 04 backup, 05 verify, pseudo-localize
+├─ blender-scripts/           # bpy cleanup/bake/export + validate_asset (QA asset)
+├─ .github/workflows/         # CI kiểm tra chính vault
 ├─ upstream/                  # 2 repo nguồn mở (không track Git)
 └─ LESSONS_LEARNED.md         # Kinh nghiệm tích lũy
 ```
@@ -127,13 +139,23 @@ powershell -ExecutionPolicy Bypass -File .\scripts\04-commit-vault.ps1 -Message 
 - 3D asset pipeline nâng cấp: style bible, poly/texture budget, QA checklist, license matrix, Blender 5.x, TRELLIS.2/Hunyuan3D/Meshy/Tripo.
 - Template QA, playtest, store page, press kit, trailer, launch plan, legal/EULA/privacy, Steam/mobile/post-launch, analytics.
 - Prompt 08–15 cho toàn bộ vòng đời từ asset đến hậu launch.
+- `scripts/05-verify-vault.ps1` + CI riêng cho vault (version, link, frontmatter, provisioning, secret).
+- 3D QA tự động: `blender-scripts/validate_asset.py` (tris, material, texture, UV, normal, origin, collider `-col`).
+- CI cho cả 3 engine: Godot → itch.io, Unity (GameCI test + build), Phaser (build + deploy).
+- `tools/i18n/pseudo_localize.py`: sinh pseudo-locale + báo cáo chuỗi dài trước khi dịch thật.
+- `docs/release/STEAMWORKS_GODOT.md`: achievement, cloud save, Steam Deck, checklist tích hợp.
+- Audio: tool stack 0đ, loudness target, định dạng theo nền tảng.
+
+**Đã kiểm chứng runtime (2026-12):**
+- Godot **4.7.2**: import project, chạy `tests/test_runner.gd`, mở scene headless — OK.
+- Godot **4.7.2**: export **Web** (9 file, ~40 MB) và **Windows** (~109 MB) từ preset `web`/`windows` — OK.
+- Blender **5.2.5**: `validate_asset.py`, `cleanup_and_export_glb.py` (decimate → GLB + `-col`), `bake_high_to_low.py` (albedo + normal PNG) — OK.
 
 **Còn cần bạn tự làm / kiểm chứng:**
-- Chạy thử skeleton trong Godot thật (máy audit không có `godot`/`blender` trên PATH).
-- CI/CD riêng cho Unity/Phaser (hiện có template Godot; Unity dùng `using-unity`, Phaser dùng build web).
-- Điền nội dung thật cho store/legal/analytics; template chỉ là khung.
-- Kiểm thử trên Steam Deck/mobile thật trước khi phát hành.
-- Cấu hình remote Git để backup vault.
+- Cài **export templates** đúng version Godot trên máy/CI (script không tự cài).
+- Test trên thiết bị thật (Steam Deck, mobile) trước khi phát hành.
+- Điền nội dung thật cho store/legal/analytics/STYLE_BIBLE; template chỉ là khung.
+- Chạy 1 micro-game end-to-end để phát hiện prompt/template chưa khớp thực tế.
 
 Xem mục "Còn thiếu" trong báo cáo audit gần nhất hoặc `LESSONS_LEARNED.md`.
 

@@ -1,0 +1,87 @@
+# Kiem tra chinh vault (khong phai project game).
+# Chay khi push/PR de bat: lech version, link gay, skill thieu frontmatter,
+# script PowerShell/Python loi cu phap, provisioning hong.
+
+name: vault-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: vault-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Kiem tra noi dung vault (version, link, skill, provisioning)
+        shell: pwsh
+        run: ./scripts/05-verify-vault.ps1
+
+      - name: Parse toan bo script PowerShell
+        shell: pwsh
+        run: |
+          $failed = $false
+          Get-ChildItem scripts -Filter *.ps1 | ForEach-Object {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $failed = $true
+              Write-Host "FAIL $($_.Name)"
+              $errors | ForEach-Object { Write-Host "  $($_.Message)" }
+            } else {
+              Write-Host "OK   $($_.Name)"
+            }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Compile toan bo script Python
+        shell: pwsh
+        run: |
+          $failed = $false
+          Get-ChildItem blender-scripts, scripts -Filter *.py -Recurse | ForEach-Object {
+            python -m py_compile $_.FullName
+            if ($LASTEXITCODE -ne 0) { $failed = $true; Write-Host "FAIL $($_.FullName)" }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Pseudo-localization smoke test
+        shell: pwsh
+        run: |
+          $tmp = Join-Path $env:RUNNER_TEMP "i18n"
+          New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+          @"
+key,text
+MENU_START,Start game
+HUD_SCORE,Score: {score}
+"@ | Set-Content (Join-Path $tmp "strings.csv") -Encoding utf8
+          python scripts/pseudo-localize.py --in (Join-Path $tmp "strings.csv") --out (Join-Path $tmp "qps.csv") --expand 0.4
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $rows = Import-Csv (Join-Path $tmp "qps.csv")
+          if ($rows.Count -ne 2) { throw "Pseudo-locale phai giu du 2 khoa" }
+          if ($rows[1].text -notmatch "\{score\}") { throw "Pseudo-locale lam hong placeholder {score}" }
+
+      - name: Provisioning smoke test (godot4 / unity6 / phaser)
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP "provisioned"
+          foreach ($engine in @("godot4", "unity6", "phaser")) {
+            $path = Join-Path $root $engine
+            ./scripts/02-provision-project.ps1 -ProjectPath $path -Engine $engine -Dimension both | Out-Null
+            foreach ($rel in @(".agents/vault-manifest.json", "AGENTS.md", "docs/GDD.md", "docs/STYLE_BIBLE.md", "tools/i18n/pseudo_localize.py")) {
+              if (-not (Test-Path (Join-Path $path $rel))) { throw "$engine thieu $rel" }
+            }
+            $manifest = Get-Content (Join-Path $path ".agents/vault-manifest.json") -Raw | ConvertFrom-Json
+            if ($manifest.vaultVersion -ne "1.4.0") { throw "$engine manifest version = $($manifest.vaultVersion)" }
+            Write-Host "OK $engine"
+          }

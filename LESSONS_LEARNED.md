@@ -25,6 +25,9 @@ Mỗi khi hoàn thành 1 tính năng khó, sửa được 1 lỗi "xương máu"
 - **`firebelley/godot-export` bắt buộc có `relative_project_path`:** Thiếu input này thì job export fail ngay. Luôn chạy thử workflow bằng tag giả trước khi phát hành thật.
 - **Tên preset quyết định thư mục export:** Action tạo `exports/<tên-preset>/`. Đặt tên `web` và `windows` (chữ thường) để khớp lệnh `butler push exports/web` / `exports/windows`.
 - **Secrets không dùng trực tiếp trong `if:`:** Gán `BUTLER_API_KEY` qua `env:` rồi kiểm tra `[ -z "${BUTLER_API_KEY:-}" ]` trong `run:`.
+- **Godot 4.7.2: `vram_texture_compression/for_mobile=true` làm export Web fail:** Lỗi chỉ hiện "configuration errors" rỗng. Đặt `false` trong preset Web; export Web/Windows đã test OK.
+- **Export luôn tạo thư mục đích trước:** Godot báo "The given export path doesn't exist" nếu thư mục output chưa có; CI phải `mkdir -p`.
+- **Blender headless trả exit 0 dù script lỗi:** Luôn thêm `--python-exit-code 1` để CI/agent bắt được thất bại thật.
 
 ## 6. Production Disciplines (Audio, Save, UI, QA)
 - **Save không có `version` là nợ kỹ thuật:** Ngay từ save đầu tiên phải có `version` + hàm migrate; nếu không, mỗi lần đổi schema sẽ mất save người chơi.
@@ -37,6 +40,8 @@ Mỗi khi hoàn thành 1 tính năng khó, sửa được 1 lỗi "xương máu"
 - **License free tier là bẫy:** Meshy free = CC BY, Tripo free = non-commercial, Hunyuan3D 2.1 loại trừ EU/UK/KR. Ghi license ngay khi tải asset.
 - **Blender 5.x khác 4.x:** Test script `--background` trước khi batch; Blender 5.0 đổi FBX importer/color management, bỏ Collada.
 - **Chọn tool theo asset:** CC0/procedural cho prop; TRELLIS.2/Meshy/Tripo cho base mesh; artist cho hero/cutscene.
+- **Không duyệt asset bằng mắt:** `validate_asset.py` bắt được lỗi mà ảnh `look` không thấy (scale chưa apply, origin lệch sàn, texture 4K cho prop nhỏ).
+- **glTF tách đỉnh theo normal/UV seam:** Đừng coi "100% non-manifold" là lỗi mesh; `validate_asset.py` merge theo vị trí trên bản sao trước khi đếm.
 
 ---
 *(Thêm bài học mới từ các dự án của bạn ở bên dưới dòng này)*
