@@ -34,3 +34,10 @@
 - [ ] Alt-tab / mất focus / pause hoạt động.
 - [ ] Remap rồi restart vẫn giữ.
 - [ ] Không có action nào bị kẹt khi giữ nhiều phím.
+
+## 5. Engine notes (Godot 4.7+)
+
+- **`VirtualJoystick`** có sẵn (Fixed/Dynamic/Following) — không cần add-on; cấu hình theme và deadzone.
+- **Gyro/accelerometer** cho controller/mobile nếu game hỗ trợ; luôn có fallback.
+- **Landmark navigation** cho screen reader; kiểm tra thứ tự focus.
+- Test lại sau khi đổi `InputMap` vì hành vi có thể khác giữa Godot 4.6 và 4.7.

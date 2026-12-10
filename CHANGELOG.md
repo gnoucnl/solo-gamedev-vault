@@ -2,6 +2,19 @@
 
 All notable changes to the vault are documented here.
 
+## [1.3.0] - 2026-12-10
+
+### Added
+- `catalog/common-skills/3d-asset-pipeline/references/ai-3d-tools-2026.md`: chọn tool theo mục tiêu, bảng TRELLIS.2 / Hunyuan3D / Meshy / Tripo / Rodin, license, MCP for Blender 2.4.x, Blender 5.x.
+- `catalog/common-skills/3d-asset-pipeline/references/art-direction-qa.md`: style bible, budget, QA checklist, lỗi thường gặp, Godot 4.7 notes.
+- `templates/docs/ARCHITECTURE.md`: thêm mục Toolchain versions (Engine/Blender/AI 3D/MCP).
+
+### Changed
+- `3d-asset-pipeline/SKILL.md`: thêm mục "Đủ hay chưa?", decision tree theo asset, ngân sách boss/hero, retopo cho nhân vật, Blender 5.x notes, Godot 4.7 (AreaLight3D/HDR/MeshLibrary).
+- `prompts/04-3d-art-pipeline.md`: bắt buộc chọn nguồn theo license/VRAM, QA gate, ghi tool version.
+- `production-disciplines` references: thêm Godot 4.7 notes cho input, UI, performance.
+- `vaultVersion` in `.agents/vault-manifest.json` is now `1.3.0`.
+
 ## [1.2.0] - 2026-12-10
 
 ### Added

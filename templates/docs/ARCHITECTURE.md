@@ -54,3 +54,16 @@ project/
 
 -
 -
+
+## 8. Toolchain versions
+
+| Tool | Version | Ghi chú |
+| :--- | :--- | :--- |
+| Engine | | |
+| Blender | | 5.2 LTS / 5.3 |
+| AI 3D (nếu dùng) | | TRELLIS.2 / Meshy / Tripo / Hunyuan |
+| MCP for Blender | | 2.4.x |
+| Godot MCP | | |
+| CI runner | | |
+
+> Ghi version thực tế mỗi lần đổi; script/asset có thể lệch API giữa Blender 4.x và 5.x.

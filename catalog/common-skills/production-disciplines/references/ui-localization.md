@@ -37,3 +37,10 @@ Boot → Main Menu → Play → Pause → Settings
 - [ ] Subtitle không che HUD.
 - [ ] Menu điều hướng chỉ bằng gamepad.
 - [ ] Tỉ lệ màn hình lạ không vỡ layout.
+
+## 5. Engine notes (Godot 4.7+)
+
+- **Control offset transforms**: animate button mà không phá container.
+- **Landmark navigation** cho screen reader; đặt tên/role cho control.
+- **VirtualJoystick** có sẵn cho mobile; test safe area và kích thước chạm.
+- **`RichTextLabel` ảnh theo `em`** giúp icon co giãn theo font.

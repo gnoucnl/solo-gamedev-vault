@@ -37,7 +37,7 @@ $ErrorActionPreference = "Stop"
 $VaultRoot = Split-Path -Parent $PSScriptRoot
 $UpstreamSkills = Join-Path $VaultRoot "upstream\awesome-gamedev-agent-skills\skills"
 $GodotSkeleton = Join-Path $VaultRoot "templates\godot"
-$VaultVersion = "1.2.0"
+$VaultVersion = "1.3.0"
 
 Write-Host "=== PROVISIONING PROJECT: $ProjectPath ===" -ForegroundColor Cyan
 Write-Host "Engine: $Engine | Dimension: $Dimension | Genre: $(if ($Genre) { $Genre } else { 'None' })" -ForegroundColor Gray

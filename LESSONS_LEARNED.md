@@ -32,5 +32,11 @@ Mỗi khi hoàn thành 1 tính năng khó, sửa được 1 lỗi "xương máu"
 - **Không tối ưu theo cảm giác:** Ghi frame time/draw call/memory trước và sau; chỉ sửa khi có số đo.
 - **Playtest 5 người lạ > 50 ý kiến đoán:** Quan sát im lặng, ghi chỗ dừng/bỏ cuộc, tổng hợp 3–5 vấn đề lớn.
 
+## 7. 3D Asset & AI Tools
+- **AI 3D chỉ tạo base mesh:** Luôn có bước retopo/UV/QA; không import thẳng vào game rồi coi là xong.
+- **License free tier là bẫy:** Meshy free = CC BY, Tripo free = non-commercial, Hunyuan3D 2.1 loại trừ EU/UK/KR. Ghi license ngay khi tải asset.
+- **Blender 5.x khác 4.x:** Test script `--background` trước khi batch; Blender 5.0 đổi FBX importer/color management, bỏ Collada.
+- **Chọn tool theo asset:** CC0/procedural cho prop; TRELLIS.2/Meshy/Tripo cho base mesh; artist cho hero/cutscene.
+
 ---
 *(Thêm bài học mới từ các dự án của bạn ở bên dưới dòng này)*

@@ -54,3 +54,10 @@
 - [ ] 1% low không tụt quá xa FPS trung bình.
 - [ ] Load lần đầu < ngưỡng bạn đặt (ví dụ web < 10s).
 - [ ] Test trên máy yếu nhất trong mục tiêu, không chỉ máy dev.
+
+## 7. Engine notes (Godot 4.7+)
+
+- **Nearest-neighbor 3D resolution scale** cho retro; không ảnh hưởng 2D.
+- **HDR output** có thể tốn fillrate; test trên màn SDR và GPU yếu.
+- **AreaLight3D** rẻ hơn emissive + GI giả cho đèn chữ nhật, nhưng vẫn cần đo.
+- **Asset Store** tải asset nền, nhưng vẫn kiểm tra dung lượng/texture trước khi import.

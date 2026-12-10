@@ -3,13 +3,18 @@
 Dùng khi cần tạo nhân vật, quái, vũ khí hoặc vật thể 3D mà không bị xấu / nặng / lỗi lưới:
 
 ```text
-Kích hoạt skill `3d-asset-pipeline`. Tôi cần tạo asset 3D cho: [mô tả vật thể/nhân vật, ví dụ: Hiệp sĩ low-poly cầm khiên / Rương kho báu phong cách stylized].
-Phong cách chung của game là: [Low-poly Stylized / Toon / Voxel], nền tảng chạy [PC + Web + Mobile].
+Kích hoạt skill `3d-asset-pipeline`. Đọc `references/ai-3d-tools-2026.md` để chọn nguồn và `references/art-direction-qa.md` để lấy style bible/QA.
+Tôi cần tạo asset 3D cho: [mô tả vật thể/nhân vật, ví dụ: Hiệp sĩ low-poly cầm khiên / Rương kho báu stylized].
+Phong cách chung: [Low-poly Stylized / Toon / Voxel], nền tảng [PC + Web + Mobile], VRAM máy tôi: [8GB / 16GB / 24GB+].
 
-Hãy thực hiện theo đúng quy trình 5 tầng:
-1. Tầng 0: Đề xuất ngắn ngân sách Poly (tris), kích thước chuẩn (mét) và mô tả/concept 2D để tôi duyệt trước.
-2. Tầng 1: Ưu tiên tìm asset CC0 sạch qua `blender` MCP (`search_assets` trên Poly Pizza / Poly Haven) hoặc dựng procedural bằng `execute_blender_code` (chỉ dùng AI Image-to-3D trên Hugging Face Spaces TRELLIS.2/Hunyuan3D nếu không có asset phù hợp, chưa dùng `generate_3d` tốn credit khi chưa hỏi tôi).
-3. Tầng 2: Tự động chạy script `tools/blender/cleanup_and_export_glb.py` để gộp đỉnh trùng, giảm poly, chuẩn hóa tâm đáy, tạo collider `-col` và bake texture nếu cần.
-4. Tầng 3: Gọi `look` chụp 2-3 góc (`max_size` vừa phải) tự kiểm tra lỗi lưới/màu trước rồi gửi ảnh cho tôi duyệt.
-5. Tầng 4: Sau khi tôi duyệt, xuất `.glb` vào thư mục `res://assets/models/` và tạo Inherited Scene trong Godot kèm shader/ánh sáng đồng bộ.
+Hãy thực hiện theo đúng quy trình 5 tầng + gate:
+1. Tầng 0: Chốt 3 tính từ style, palette, silhouette, ngân sách tris/texture/material và concept 2D; chờ tôi duyệt.
+2. Tầng 1: Chọn nguồn theo thứ tự: CC0 kit (Kenney/Quaternius/Poly Pizza) → dựng procedural bằng `execute_blender_code` → AI image-to-3D.
+   - Nếu dùng AI: ưu tiên TRELLIS.2 (MIT, cần ~24GB VRAM) hoặc Meshy/Tripo (báo rõ chi phí và license free tier).
+   - Chỉ gọi `generate_3d` khi tôi đồng ý dùng credit/key riêng.
+   - Kiểm tra license trước khi dùng (Hunyuan3D 2.1 loại trừ EU/UK/Hàn Quốc; free tier Meshy/Tripo không dùng thương mại).
+3. Tầng 2: Chạy `tools/blender/cleanup_and_export_glb.py` để merge, normals, decimate/retopo, UV, origin, `-col`; bake high-to-low nếu cần. Test trên Blender 5.2 LTS/5.3.
+4. Tầng 3: Gọi `look` 2–3 góc (`max_size` 512–768), tự kiểm tra theo checklist QA, sửa lỗi rồi mới gửi ảnh cho tôi duyệt.
+5. Tầng 4: Rig (Mixamo/AccuRIG/Rigify hoặc rig Tripo/Meshy), export `.glb` +Y Up, import Godot, test animation/collision trong scene thật.
+6. Ghi tool/version/license vào `docs/ASSET_CREDITS.md` và `docs/ARCHITECTURE.md`.
 ```

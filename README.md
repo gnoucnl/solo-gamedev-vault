@@ -4,7 +4,7 @@ Bộ khung **quy trình + skill + template** để làm game indie với AI agen
 
 > **Đây không phải một project game.** Đây là kho tài nguyên dùng để tạo ra các project game riêng. Mỗi game mới sẽ được provision ra một thư mục riêng, có `AGENTS.md`, skill, GDD/spec, skeleton và CI/CD của nó.
 
-- **Phiên bản:** `1.2.0`
+- **Phiên bản:** `1.3.0`
 - **Trạng thái:** đủ để prototype, vertical slice và tiến tới phát hành thương mại nhỏ; xem [Phạm vi](#5-phạm-vi).
 - **Engine hỗ trợ:** Godot 4 (mặc định), Unity 6, Phaser, engine khác.
 
@@ -124,6 +124,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\04-commit-vault.ps1 -Message 
 - Visual QA qua MCP, Git checkpoint, CI/CD Godot → itch.io.
 - Token discipline, fallback cloud free.
 - Skeleton Godot chạy được: `project.godot`, scene, test runner, export presets.
+- 3D asset pipeline nâng cấp: style bible, poly/texture budget, QA checklist, license matrix, Blender 5.x, TRELLIS.2/Hunyuan3D/Meshy/Tripo.
 - Template QA, playtest, store page, press kit, trailer, launch plan, legal/EULA/privacy, Steam/mobile/post-launch, analytics.
 - Prompt 08–15 cho toàn bộ vòng đời từ asset đến hậu launch.
 
