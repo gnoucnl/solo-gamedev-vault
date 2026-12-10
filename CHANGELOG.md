@@ -2,6 +2,15 @@
 
 All notable changes to the vault are documented here.
 
+## [1.4.1] - 2026-12-10
+
+### Added
+- `prompts/SKILL_PROMPTS.html`: thư viện prompt offline cho 20 nhóm skill (37 prompt) — ô ngữ cảnh dùng chung (`[[GAME]]`, `[[ENGINE]]`, `[[DIM]]`, `[[PLATFORM]]`, `[[GENRE]]`, `[[FEATURE]]`), copy 1 click, tìm kiếm/lọc theo nhóm, lưu chỉnh sửa bằng `localStorage`, không gửi dữ liệu ra ngoài.
+- `README.md`, `MASTER_ROUTER.md`, `QUICKSTART.md`: link tới thư viện prompt.
+
+### Changed
+- `vaultVersion` lên `1.4.1` (provisioning, manifest, playbook Godot, bootstrap).
+
 ## [1.4.0] - 2026-12-10
 
 ### Added

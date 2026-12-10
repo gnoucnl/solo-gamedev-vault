@@ -2,6 +2,8 @@
 
 > Dành cho người mới mở vault lần đầu. Mục tiêu: có một project game chạy được, có tài liệu,
 > có test, trước khi đọc bất kỳ playbook nào.
+>
+> **Cần prompt copy-paste ngay?** Mở `prompts/SKILL_PROMPTS.html` — chọn skill, điền ngữ cảnh, copy.
 
 ## 0. Chuẩn bị (5 phút)
 

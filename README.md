@@ -4,7 +4,7 @@ Bộ khung **quy trình + skill + template** để làm game indie với AI agen
 
 > **Đây không phải một project game.** Đây là kho tài nguyên dùng để tạo ra các project game riêng. Mỗi game mới sẽ được provision ra một thư mục riêng, có `AGENTS.md`, skill, GDD/spec, skeleton và CI/CD của nó.
 
-- **Phiên bản:** `1.4.0`
+- **Phiên bản:** `1.4.1`
 - **Trạng thái:** đủ để prototype, vertical slice và tiến tới phát hành thương mại nhỏ; xem [Phạm vi](#5-phạm-vi).
 - **Engine hỗ trợ:** Godot 4 (mặc định), Unity 6, Phaser, engine khác.
 
@@ -52,6 +52,8 @@ Bắt lệch version, link gãy, skill thiếu frontmatter/reference, thiếu fi
 
 ### 1.4. Quy trình làm việc
 
+> **Cần prompt copy-paste theo từng skill?** Mở [`prompts/SKILL_PROMPTS.html`](./prompts/SKILL_PROMPTS.html) — 20 nhóm skill, 37 prompt, có ô ngữ cảnh chung (`[[GAME]]`, `[[ENGINE]]`...), nút copy và lưu chỉnh sửa trên máy.
+
 1. `prompts/01-gdd-and-vertical-slice.md` → duyệt GDD.
 2. `prompts/02-write-feature-spec.md` → duyệt spec.
 3. `prompts/03-vibe-code-with-mcp.md` → AI code + test + screenshot.
@@ -75,7 +77,7 @@ solo-gamedev-vault/
 ├─ AGENTS.md                  # Quy tắc cho AI khi mở chính vault
 ├─ MASTER_ROUTER.md           # Điểm vào: chọn engine → chọn playbook
 ├─ playbooks/                 # Hướng dẫn cài đặt theo engine
-├─ prompts/                   # Prompt thực chiến 01 → 15
+├─ prompts/                   # Prompt thực chiến 01 → 15 + SKILL_PROMPTS.html (copy-paste theo skill)
 ├─ catalog/
 │  ├─ common-skills/          # Skill dùng chung (architect, art, QA, production-disciplines, caveman...)
 │  └─ engine-packs/           # AGENTS.md + skill riêng từng engine

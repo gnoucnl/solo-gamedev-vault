@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Library — Solo Game Dev Vault</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ink: #1c2430;
+    --muted: #5b6979;
+    --line: #dfe5ec;
+    --accent: #2f6fed;
+    --accent-soft: #e8f0ff;
+    --ok: #1f9d63;
+    --warn: #b26a00;
+    --code: #0f1723;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 24px rgba(16, 24, 40, .06);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  }
+  a { color: var(--accent); }
+  code, kbd, textarea { font-family: "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  header.hero {
+    background: radial-gradient(1200px 500px at 10% -10%, #dbe8ff 0%, transparent 60%), #101827;
+    color: #fff;
+    padding: 44px 0 36px;
+  }
+  header.hero h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: -.4px; }
+  header.hero p { margin: 0; color: #c3ceda; max-width: 780px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .stat {
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 999px; padding: 4px 12px; font-size: 13px; color: #e7eef6;
+  }
+  .stat b { color: #fff; }
+
+  main { padding: 26px 0 60px; }
+  section.panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 20px; margin-bottom: 18px;
+  }
+  .panel h2 { margin: 0 0 4px; font-size: 17px; }
+  .panel .hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .step { border: 1px dashed var(--line); border-radius: 10px; padding: 12px; background: #fbfcfe; }
+  .step b { display: block; margin-bottom: 2px; }
+  .step span { color: var(--muted); font-size: 13px; }
+
+  .ctx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  label.field { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+  label.field input {
+    width: 100%; margin-top: 4px; padding: 9px 11px; border: 1px solid var(--line);
+    border-radius: 8px; font: inherit; color: var(--ink); background: #fff;
+  }
+  label.field input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .ctx-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+  .note { color: var(--muted); font-size: 12px; }
+
+  button {
+    font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line);
+    background: #fff; color: var(--ink); padding: 7px 12px; transition: .15s ease;
+  }
+  button:hover { border-color: #b9c6d6; transform: translateY(-1px); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { filter: brightness(1.05); }
+  button.ghost { background: transparent; }
+  button.small { padding: 5px 10px; font-size: 13px; }
+  button:active { transform: translateY(0); }
+  button.copied { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+  .toolbar { position: sticky; top: 0; z-index: 20; background: rgba(246,247,249,.92); backdrop-filter: blur(8px); padding: 12px 0; }
+  .toolbar-inner { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .search { flex: 1 1 260px; position: relative; }
+  .search input {
+    width: 100%; padding: 10px 12px 10px 34px; border: 1px solid var(--line);
+    border-radius: 10px; font: inherit; background: #fff;
+  }
+  .search::before { content: "⌕"; position: absolute; left: 12px; top: 8px; color: var(--muted); font-size: 17px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border-radius: 999px; padding: 6px 12px; font-size: 13px; background: #fff; }
+  .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .count { color: var(--muted); font-size: 13px; margin-left: auto; }
+
+  .card { scroll-margin-top: 80px; }
+  .card-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
+  .card h3 { margin: 0; font-size: 19px; }
+  .badge {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .5px; font-weight: 700;
+    background: var(--accent-soft); color: #2457b5; border-radius: 999px; padding: 3px 9px;
+  }
+  .path { display: block; margin: 6px 0 2px; font-size: 12px; color: var(--muted); word-break: break-all; }
+  .when { margin: 8px 0 4px; color: #33414f; }
+  .prompt { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px; }
+  .prompt-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .prompt-top h4 { margin: 0; font-size: 15px; }
+  .prompt-use { color: var(--muted); font-size: 12.5px; margin: 2px 0 8px; }
+  textarea {
+    width: 100%; resize: vertical; padding: 12px 14px; border-radius: 10px;
+    border: 1px solid #cfd8e3; background: var(--code); color: #e7eef7;
+    line-height: 1.55; font-size: 12.8px; min-height: 140px;
+  }
+  textarea:focus { outline: 2px solid rgba(47,111,237,.3); border-color: var(--accent); }
+  .prompt-actions { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+  .status { font-size: 12.5px; color: var(--ok); min-height: 18px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; }
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; background: var(--ink); color: #fff;
+    padding: 10px 16px; border-radius: 10px; box-shadow: var(--shadow);
+    opacity: 0; transform: translateY(8px); transition: .2s ease; pointer-events: none; z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  footer { border-top: 1px solid var(--line); padding: 20px 0 40px; color: var(--muted); font-size: 13px; }
+  @media print {
+    .toolbar, .ctx-actions, .prompt-actions, .toast, header.hero { display: none !important; }
+    body { background: #fff; }
+    section.panel, .card { box-shadow: none; break-inside: avoid; }
+    textarea { color: #000; background: #fff; border: 1px solid #999; height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Prompt Library — Solo Game Dev Vault</h1>
+    <p>Prompt copy-paste cho từng skill. Điền ô ngữ cảnh một lần, chọn skill đang dùng, sửa vài chữ rồi dán cho agent. Không cần đọc cả vault.</p>
+    <div class="stats">
+      <span class="stat"><b id="stat-skills">0</b> skill</span>
+      <span class="stat"><b id="stat-prompts">0</b> prompt</span>
+      <span class="stat">Lưu chỉnh sửa trên máy bạn</span>
+      <span class="stat">Offline · không gửi dữ liệu</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="panel">
+    <h2>Cách dùng (30 giây)</h2>
+    <p class="hint">Mỗi prompt đã gắn đúng skill và đúng file reference. Chỉ cần thay phần trong <code>[[...]]</code>.</p>
+    <div class="steps">
+      <div class="step"><b>1. Điền ngữ cảnh</b><span>Tên game, engine, 2D/3D, nền tảng, thể loại. Sau đó bấm “Áp dụng ngữ cảnh”.</span></div>
+      <div class="step"><b>2. Chọn đúng skill</b><span>Dùng ô tìm kiếm hoặc chip lọc. Mỗi phiên chỉ nên dùng 1 skill chính.</span></div>
+      <div class="step"><b>3. Sửa nhẹ &amp; copy</b><span>Thay <code>[[FEATURE]]</code> bằng tính năng thật, thêm ràng buộc nếu có, bấm Copy rồi dán.</span></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Ngữ cảnh dùng chung</h2>
+    <p class="hint">Các giá trị này thay vào token <code>[[GAME]]</code>, <code>[[ENGINE]]</code>... trong mọi prompt chưa bị bạn sửa tay.</p>
+    <div class="ctx-grid">
+      <label class="field">Tên game<input id="ctx-game" value="Tên game của tôi"></label>
+      <label class="field">Engine<input id="ctx-engine" value="Godot 4.7"></label>
+      <label class="field">Chiều game<input id="ctx-dim" value="2D"></label>
+      <label class="field">Nền tảng<input id="ctx-platform" value="PC + Web"></label>
+      <label class="field">Thể loại<input id="ctx-genre" value="platformer"></label>
+      <label class="field">Tính năng hiện tại<input id="ctx-feature" value="tính năng hiện tại"></label>
+    </div>
+    <div class="ctx-actions">
+      <button class="primary" id="apply-context">Áp dụng ngữ cảnh vào tất cả prompt</button>
+      <button class="ghost" id="reset-edits">Khôi phục tất cả prompt gốc</button>
+      <span class="note">Sửa tay được lưu trong trình duyệt; “Khôi phục” xoá các sửa đổi đó.</span>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <div class="search"><input id="search" type="search" placeholder="Tìm skill hoặc prompt… (phím /)" autocomplete="off"></div>
+      <div class="chips" id="chips"></div>
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+
+  <div id="cards"></div>
+  <div class="empty" id="empty" hidden>Không có prompt khớp. Xoá từ khoá hoặc chọn “Tất cả”.</div>
+
+</main>
+
+<footer class="wrap">
+  <p><b>Quy tắc tiết kiệm token:</b> 1 tính năng = 1 phiên; chỉ đọc 1 skill + 1–2 reference; luôn yêu cầu bằng chứng (log, ảnh, test) trước khi duyệt; kết thúc phiên bằng cập nhật <code>.agents/CURRENT_TASK.md</code> và commit.</p>
+  <p>Sinh từ vault v1.4.1. Prompt chỉ là điểm khởi đầu — đọc <code>AGENTS.md</code> của project để biết luật cụ thể.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const SKILLS = [
+  {
+    id: "gamedev-architect",
+    name: "gamedev-architect",
+    group: "core",
+    badge: "Core",
+    path: "catalog/common-skills/gamedev-architect/SKILL.md",
+    when: "Chốt kiến trúc, scene/node, luồng dữ liệu trước khi code tính năng lớn.",
+    prompts: [
+      {
+        id: "arch-chot",
+        title: "Chốt kiến trúc cho vertical slice",
+        use: "Đầu dự án hoặc trước một tính năng làm thay đổi cấu trúc.",
+        text: `Kích hoạt skill \`gamedev-architect\`. Đọc SKILL.md và chỉ mở reference khớp việc đang làm.
+Game: [[GAME]] — [[GENRE]], [[DIM]], engine [[ENGINE]], nền tảng [[PLATFORM]].
+
+Nhiệm vụ: chốt kiến trúc cho vertical slice đầu tiên, KHÔNG viết code gameplay.
+1. Đọc docs/GDD.md và docs/ARCHITECTURE.md hiện có. Nêu tối đa 3 điểm chưa rõ và hỏi tôi trước khi giả định.
+2. Đề xuất: cấu trúc scene/node (hoặc folder/prefab với Unity), autoload/singleton, luồng dữ liệu, nơi lưu save/settings, cách tách UI khỏi gameplay.
+3. Chỉ ra 3 quyết định dễ phải đổi về sau và cách cô lập chúng (interface, resource, event).
+4. Ghi kết quả ngắn gọn vào docs/ARCHITECTURE.md kèm sơ đồ text.
+5. Kết thúc bằng danh sách file sẽ tạo/sửa ở bước tiếp theo và chờ tôi duyệt.`
+      },
+      {
+        id: "arch-review",
+        title: "Review spec trước khi code",
+        use: "Ngay sau khi có specs/[[FEATURE]].md, trước khi giao code.",
+        text: `Kích hoạt \`gamedev-architect\`. Đọc specs/[[FEATURE]].md và docs/ARCHITECTURE.md.
+
+Kiểm tra spec như một tech lead khó tính:
+- Acceptance criteria có đo được không? Thiếu trạng thái lỗi/edge case nào?
+- Có ảnh hưởng save/version, input, UI, hiệu năng hoặc nền tảng [[PLATFORM]] không?
+- Có test nào chứng minh tính năng chạy đúng không?
+- Có phụ thuộc asset chưa tồn tại không?
+
+Nếu thiếu: đề xuất bổ sung tối thiểu, không viết lại cả spec.
+Nếu đủ: chốt danh sách file thay đổi, thứ tự thực hiện và cách test.
+Không code trong lượt này.`
+      }
+    ]
+  },
+  {
+    id: "2d-sprite-tilemap-pipeline",
+    name: "2d-sprite-tilemap-pipeline",
+    group: "art",
+    badge: "2D Art",
+    path: "catalog/common-skills/2d-sprite-tilemap-pipeline/SKILL.md",
+    when: "Tạo sprite, tileset, animation, UI icon; dựng map và parallax.",
+    prompts: [
+      {
+        id: "p2d-batch",
+        title: "Tạo sprite/asset 2D theo batch",
+        use: "Khi cần nhân vật, prop hoặc icon mới.",
+        text: `Kích hoạt skill \`2d-sprite-tilemap-pipeline\`. Đọc SKILL.md.
+Game: [[GAME]] — [[GENRE]], [[DIM]], engine [[ENGINE]].
+Style: [pixel art / vector / hand-drawn]; palette: [liệt kê 5–7 hex]; tile size: [16/32/48] px.
+
+Cần tạo: [nhân vật / prop / UI icon] cho [[FEATURE]].
+
+1. Chốt trước khi vẽ: canvas size, PPU, palette, outline, số frame animation, quy tắc silhouette. Chờ tôi duyệt.
+2. Tạo theo batch nhỏ (1 nhân vật hoặc 1 bộ icon mỗi lần), lưu đúng assets/2d/..., tên snake_case.
+3. Kiểm tra: không lệch pixel, nền trong suốt sạch, animation loop khớp frame, kích thước đúng tile.
+4. Xuất preview + danh sách file; tôi duyệt rồi mới làm batch tiếp. Không tự đổi palette.`
+      },
+      {
+        id: "p2d-tilemap",
+        title: "Dựng tileset, map và parallax",
+        use: "Khi có tileset nhưng cần map chơi được.",
+        text: `Kích hoạt \`2d-sprite-tilemap-pipeline\`. Đọc SKILL.md.
+Game [[GAME]], engine [[ENGINE]], tile size [16/32/48] px.
+
+Dựng map cho [[FEATURE]]:
+1. Tạo tileset có: nền, tường, platform một chiều, trang trí; đặt tên tile rõ ràng.
+2. Vẽ map mẫu 1 màn, bảo đảm không soft-lock, có lối quay lại, chiều cao nhảy hợp lý.
+3. Gắn collision đúng loại (solid / one-way / hazard), không dùng sprite trang trí làm collider.
+4. Thêm parallax 2–3 lớp; kiểm tra sorting layer và tốc độ cuộn.
+5. Chạy thử trong engine, chụp ảnh ở 16:9 và 21:9, báo cáo file đã sửa và chỗ nào cần tôi duyệt.`
+      }
+    ]
+  },
+  {
+    id: "3d-asset-pipeline",
+    name: "3d-asset-pipeline",
+    group: "art",
+    badge: "3D Art",
+    path: "catalog/common-skills/3d-asset-pipeline/SKILL.md",
+    when: "Tạo/dọn model 3D, bake, rig, export GLB; QA asset trước khi duyệt.",
+    prompts: [
+      {
+        id: "p3d-pipeline",
+        title: "Pipeline 5 tầng cho một asset 3D",
+        use: "Tạo prop/nhân vật 3D mới từ CC0, procedural hoặc AI.",
+        text: `Kích hoạt skill \`3d-asset-pipeline\`. Đọc references/ai-3d-tools-2026.md (chọn nguồn) và references/art-direction-qa.md (budget + QA).
+Asset: [mô tả cụ thể]. Style: [low-poly / toon / voxel]. Nền tảng: [[PLATFORM]]. VRAM: [8/16/24] GB.
+
+Thực hiện đúng 5 tầng, dừng ở mỗi gate:
+0) Điền phần liên quan trong docs/STYLE_BIBLE.md + chốt budget tris/texture/material; chờ tôi duyệt.
+1) Chọn nguồn theo thứ tự: CC0 kit → dựng procedural bằng bpy → AI image-to-3D. Báo license và chi phí trước khi gọi generate_3d.
+2) Cleanup bằng tools/blender/cleanup_and_export_glb.py; bake high-to-low nếu cần; dùng Blender 5.2 LTS/5.3.
+3) Gọi look 2–3 góc + chạy:
+   blender --background --factory-startup --python-exit-code 1 --python tools/blender/validate_asset.py -- --input <file.glb> --max-tris <budget> --height 1.8 --require-collider --json docs/qa/asset-report.json
+   Exit code 1 = FAIL, phải sửa rồi chạy lại. Không duyệt bằng cảm giác.
+4) Rig/export GLB +Y Up, import engine, test animation và collision trong scene thật.
+Ghi tool/version/license vào docs/ASSET_CREDITS.md và docs/ARCHITECTURE.md.`
+      },
+      {
+        id: "p3d-fix",
+        title: "Sửa asset 3D đang lỗi",
+        use: "Asset quá nặng, thủng lưới, tối đen, sai tỷ lệ hoặc collider sai.",
+        text: `Kích hoạt \`3d-asset-pipeline\`. Asset: [đường dẫn file]. Lỗi thấy được: [nặng / thủng lưới / mặt tối / lơ lửng / collider sai / texture mờ].
+
+1. Chạy validate_asset.py trước để lấy số đo, không sửa mù. Dán báo cáo tóm tắt vào câu trả lời.
+2. Nêu nguyên nhân gốc (không chỉ triệu chứng) và chọn cách sửa rẻ nhất.
+3. Sửa bằng script bpy hoặc công cụ Blender, giữ nguyên style/palette.
+4. Chạy lại validator + look 2 góc; so sánh trước/sau (tris, texture, min Z, collider).
+5. Chỉ báo xong khi exit code = 0 và ảnh xác nhận; ghi bài học 2–3 dòng vào LESSONS_LEARNED.md nếu lỗi có thể lặp lại.`
+      }
+    ]
+  },
+  {
+    id: "production-audio",
+    name: "production-disciplines → audio",
+    group: "production",
+    badge: "Production",
+    path: "catalog/common-skills/production-disciplines/references/audio.md",
+    when: "SFX, nhạc, bus, mix, loudness, license âm thanh.",
+    prompts: [
+      {
+        id: "audio-setup",
+        title: "Dựng audio bus + SFX cơ bản",
+        use: "Khi core loop đã chạy nhưng game còn im lặng.",
+        text: `Kích hoạt \`production-disciplines\`, chỉ đọc references/audio.md.
+Game [[GAME]], engine [[ENGINE]], nền tảng [[PLATFORM]]. Cần audio cho [[FEATURE]].
+
+1. Đề xuất bus layout (Master/Music/SFX/UI/Ambience), volume mặc định, ducking; giải thích ngắn.
+2. Liệt kê SFX cần cho tính năng: mỗi âm lặp cần 3–5 biến thể + random pitch ±5–10%.
+3. Nguồn 0đ: jsfxr/Bfxr, Audacity; chỉ dùng CC0/CC BY/commercial, ghi docs/ASSET_CREDITS.md.
+4. Chuẩn loudness theo bảng trong reference; không normalize mọi thứ về 0 dBFS.
+5. Implement + test: loop không click, mute/volume không reset khi đổi scene, 8 SFX cùng lúc không clip.
+Báo cáo file, license và bằng chứng test (log hoặc ảnh).`
+      },
+      {
+        id: "audio-mix",
+        title: "Mix và review âm thanh",
+        use: "Trước vertical slice hoặc khi người chơi phàn nàn chói/khó nghe.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/audio.md.
+Review mix hiện tại của [[GAME]] (engine [[ENGINE]]).
+1. Kiểm tra theo bảng loudness: music, SFX, UI, voice, ambience; ghi số đo nếu có.
+2. Tìm 3 vấn đề lớn nhất (quá to, che tiếng quan trọng, thiếu khoảng lặng, lặp máy móc).
+3. Đề xuất sửa cụ thể theo bus/asset, không đổi toàn bộ âm thanh.
+4. Test tai nghe + loa thường; ghi lại trước/sau.
+Chỉ sửa sau khi tôi duyệt danh sách vấn đề.`
+      }
+    ]
+  },
+  {
+    id: "production-save",
+    name: "production-disciplines → save-settings",
+    group: "production",
+    badge: "Production",
+    path: "catalog/common-skills/production-disciplines/references/save-settings.md",
+    when: "Save/load, autosave, settings, migration, save hỏng.",
+    prompts: [
+      {
+        id: "save-design",
+        title: "Thiết kế save + settings trước khi có người chơi",
+        use: "Ngay khi có dữ liệu cần lưu lần đầu.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/save-settings.md.
+Thiết kế save/settings cho [[GAME]] (engine [[ENGINE]], nền tảng [[PLATFORM]]) trước khi phát hành bản chơi thử.
+
+1. Đề xuất schema có version, danh sách field, giá trị mặc định, hàm migrate từ v0.
+2. Ghi atomic (tmp → rename), xử lý save hỏng/không tồn tại/quyền ghi; không crash.
+3. Tách settings khỏi save tiến trình; có reset settings; không lưu dữ liệu nhạy cảm.
+4. Chỉ rõ thời điểm autosave và cách tránh ghi đè khi đang load.
+5. Viết 4 test: tắt đột ngột, save cũ, save hỏng, đọc/ghi lần đầu.
+Trả về code + test + mô tả ngắn trong docs/ARCHITECTURE.md. Không đổi UI ngoài phạm vi.`
+      },
+      {
+        id: "save-migrate",
+        title: "Nâng schema save không mất dữ liệu",
+        use: "Khi thêm field mới hoặc đổi cấu trúc save.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/save-settings.md.
+Save hiện tại: version [x], schema [mô tả/đường dẫn]. Cần đổi: [field mới / đổi kiểu / tách file].
+
+1. Viết migration tuần tự v[x] → v[x+1] → ... , mỗi bước idempotent và có test.
+2. Giữ khả năng đọc save cũ; nếu không thể, nêu rõ và đề xuất fallback.
+3. Test với save mẫu cũ (đính kèm), save thiếu field, save có field lạ.
+4. Ghi version mới vào hằng số duy nhất, không rải rác.
+Báo cáo: file sửa, migration nào chạy, bằng chứng test.`
+      }
+    ]
+  },
+  {
+    id: "production-input",
+    name: "production-disciplines → input-accessibility",
+    group: "production",
+    badge: "Production",
+    path: "catalog/common-skills/production-disciplines/references/input-accessibility.md",
+    when: "Keyboard/gamepad/touch, rebinding, deadzone, accessibility.",
+    prompts: [
+      {
+        id: "input-setup",
+        title: "Chuẩn hoá input đa thiết bị",
+        use: "Trước khi test gamepad/touch hoặc khi phím bị kẹt.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/input-accessibility.md.
+Game [[GAME]], engine [[ENGINE]], nền tảng [[PLATFORM]].
+
+1. Liệt kê action cần thiết cho [[FEATURE]]; đặt tên theo hành vi, không theo phím.
+2. Cấu hình InputMap/Action Map cho keyboard, gamepad, touch; deadzone và repeat hợp lý.
+3. Rebinding: lưu qua restart, phát hiện trùng phím, có nút reset.
+4. Test matrix: keyboard-only, gamepad-only, touch-only (nếu có), rút/cắm controller giữa chừng, alt-tab, giữ nhiều phím.
+5. Báo cáo action nào chưa có fallback và đề xuất.
+Không hardcode phím trong gameplay code.`
+      },
+      {
+        id: "access-pass",
+        title: "Rà accessibility tối thiểu",
+        use: "Trước vertical slice hoặc trước khi phát hành.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/input-accessibility.md.
+Rà accessibility cho [[GAME]] ở mức tối thiểu nhưng thật:
+- Remap đầy đủ, hold/toggle cho hành động giữ, tốc độ camera/chuột.
+- Cỡ chữ, độ tương phản, phụ đề, cảnh báo nhấp nháy.
+- Điều hướng menu chỉ bằng gamepad.
+- Không yêu cầu phản xạ màu sắc hoặc âm thanh duy nhất.
+Trả về checklist có [Đạt/Chưa/ Không áp dụng] + 3 việc nên làm trước, không làm lại toàn bộ UI.`
+      }
+    ]
+  },
+  {
+    id: "production-ui",
+    name: "production-disciplines → ui-localization",
+    group: "production",
+    badge: "Production",
+    path: "catalog/common-skills/production-disciplines/references/ui-localization.md",
+    when: "Menu, HUD, focus, i18n, font, safe area, pseudo-localization.",
+    prompts: [
+      {
+        id: "ui-menu",
+        title: "Dựng menu/HUD không vỡ layout",
+        use: "Khi cần menu, pause, settings hoặc HUD mới.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/ui-localization.md.
+Game [[GAME]], engine [[ENGINE]], nền tảng [[PLATFORM]]. Cần UI cho [[FEATURE]].
+
+1. Vẽ menu flow bằng text: Boot → Main → Play → Pause → Settings → Game Over; mọi màn có đường quay lại.
+2. Dùng anchor/container, safe area, focus navigation gamepad; không toạ độ tuyệt đối.
+3. Font ≥16px ở 1080p, có fallback glyph cho tiếng Việt/nhật nếu cần.
+4. Chừa chỗ text dài +30–50%; test 16:9, 21:9, 4:3 và mobile nếu có.
+5. Implement + chụp ảnh từng màn; liệt kê chỗ còn lệch.
+Không hardcode chuỗi; dùng key i18n ngay từ đầu.`
+      },
+      {
+        id: "i18n",
+        title: "Chuẩn bị đa ngôn ngữ + pseudo-locale",
+        use: "Trước khi trả tiền dịch hoặc khi UI có nguy cơ tràn.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/ui-localization.md mục 3b.
+Game [[GAME]], engine [[ENGINE]].
+
+1. Liệt kê toàn bộ chuỗi người chơi thấy trong [[FEATURE]]; chuyển sang key ổn định, không ghép câu.
+2. Tạo file ngôn ngữ nguồn (CSV/JSON/PO) và chạy:
+   python tools/i18n/pseudo_localize.py --in <file nguồn> --out qps.<ext> --expand 0.4
+3. Chạy game ở locale qps, chụp các màn hình bị cắt/tràn; sửa layout trước khi dịch thật.
+4. Kiểm tra font glyph, số/ngày/tiền tệ theo locale, RTL nếu có kế hoạch.
+5. Báo cáo: chuỗi nào dài nhất, màn nào vỡ, file đã sửa.`
+      }
+    ]
+  },
+  {
+    id: "production-perf",
+    name: "production-disciplines → performance",
+    group: "production",
+    badge: "Production",
+    path: "catalog/common-skills/production-disciplines/references/performance.md",
+    when: "FPS thấp, stutter, draw call, RAM, load time.",
+    prompts: [
+      {
+        id: "perf-profile",
+        title: "Đo baseline trước khi tối ưu",
+        use: "Khi game giật hoặc chuẩn bị làm nặng thêm.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/performance.md.
+Game [[GAME]], engine [[ENGINE]], nền tảng mục tiêu [[PLATFORM]].
+
+Đo baseline, KHÔNG sửa code:
+1. Chọn 1 scene đại diện và 1 đoạn gameplay 60 giây.
+2. Ghi: FPS trung bình, 1% low, frame time, draw call, memory, thời gian load, số object/particle.
+3. Xác định top 3 chi phí lớn nhất bằng profiler của engine.
+4. Đối chiếu budget trong reference; nêu rõ cái nào vượt và bao nhiêu %.
+5. Đề xuất 3 cách sửa theo thứ tự rẻ → đắt, kèm rủi ro.
+Chưa được sửa gì cho đến khi tôi chọn hướng.`
+      },
+      {
+        id: "perf-fix",
+        title: "Tối ưu một điểm nghẽn đã chọn",
+        use: "Sau khi có baseline và đã chọn hướng sửa.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/performance.md.
+Điểm nghẽn đã chọn: [draw call / physics / allocation / texture / shader / load].
+Baseline: [số đo trước]. Mục tiêu: [số đo mong muốn] trên [[PLATFORM]].
+
+1. Sửa DUY NHẤT điểm nghẽn này, không refactor lan man.
+2. Đo lại đúng phép đo cũ, cùng scene, cùng điều kiện.
+3. Báo cáo trước/sau + ảnh profiler; nếu không cải thiện, hoàn tác và nói rõ.
+4. Ghi 2–3 dòng vào LESSONS_LEARNED.md.
+Không tối ưu theo cảm giác và không thêm asset nặng để “che” vấn đề.`
+      }
+    ]
+  },
+  {
+    id: "production-level",
+    name: "production-disciplines → level-camera-feel",
+    group: "production",
+    badge: "Production",
+    path: "catalog/common-skills/production-disciplines/references/level-camera-feel.md",
+    when: "Level layout, gating, soft-lock, camera, game feel.",
+    prompts: [
+      {
+        id: "level-gate",
+        title: "Thiết kế level có gating rõ",
+        use: "Khi cần một màn chơi hoàn chỉnh để test.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/level-camera-feel.md.
+Game [[GAME]] — [[GENRE]], engine [[ENGINE]].
+
+Thiết kế 1 level cho [[FEATURE]]:
+1. Mục tiêu màn, đường đi chính, 1 nhánh tùy chọn, 1 thử thách cuối.
+2. Gating: khóa kỹ năng/vật phẩm nào, dạy người chơi ở đâu, không cần đọc chữ.
+3. Kiểm tra soft-lock: mọi ngõ cụt có đường về, không kẹt sau khi dùng item.
+4. Đặt checkpoint và thời điểm autosave.
+5. Xuất sơ đồ text + danh sách asset cần; chờ tôi duyệt trước khi dựng.`
+      },
+      {
+        id: "camera-feel",
+        title: "Chỉnh camera và game feel",
+        use: "Khi gameplay đúng nhưng chưa sướng tay.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/level-camera-feel.md và prompt 05-game-feel-tuning.md.
+Game [[GAME]], engine [[ENGINE]]. Hành động cần cải thiện: [nhảy / bắn / va chạm / nhặt item].
+
+1. Ghi cảm giác hiện tại bằng 3 tính từ và 1 video/ảnh tham chiếu.
+2. Chỉnh từng thứ một: deadzone camera, look-ahead, shake, hitstop, squash/stretch, âm thanh, particle.
+3. Sau mỗi thay đổi: quay/chụp 5 giây và so sánh; nêu số liệu (thời lượng, biên độ).
+4. Không thêm hiệu ứng che lỗi va chạm hoặc làm rối màn hình.
+5. Dừng khi đạt mô tả cảm giác đã chốt; ghi thông số cuối vào docs/ARCHITECTURE.md hoặc file tuning.`
+      }
+    ]
+  },
+  {
+    id: "production-qa",
+    name: "production-disciplines → qa-analytics",
+    group: "qa",
+    badge: "QA",
+    path: "catalog/common-skills/production-disciplines/references/qa-analytics.md",
+    when: "QA matrix, bug severity, playtest, analytics, crash report.",
+    prompts: [
+      {
+        id: "qa-matrix",
+        title: "Lập QA matrix cho một tính năng",
+        use: "Trước khi coi tính năng là xong.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/qa-analytics.md.
+Game [[GAME]], engine [[ENGINE]], nền tảng [[PLATFORM]]. Tính năng: [[FEATURE]].
+
+1. Liệt kê test case theo: happy path, edge case, lỗi input, save/load, hiệu năng, đa ngôn ngữ, accessibility.
+2. Gán severity S1–S4 và điều kiện pass/fail rõ ràng.
+3. Chỉ ra 3 case dễ bị bỏ nhất và cách test tự động được.
+4. Cập nhật docs/qa/QA_MATRIX.md (không tạo file mới).
+5. Chạy các case có thể chạy ngay; báo pass/fail kèm bằng chứng.
+Không báo “đã test” nếu không có log/ảnh.`
+      },
+      {
+        id: "analytics",
+        title: "Chọn analytics tối thiểu, đúng privacy",
+        use: "Trước playtest hoặc trước phát hành.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/qa-analytics.md.
+Game [[GAME]], nền tảng [[PLATFORM]].
+
+1. Đề xuất 5–8 event tối thiểu trả lời được: người chơi có hiểu tutorial không, chết ở đâu, bỏ ở đâu, mất bao lâu để xong màn đầu.
+2. Với mỗi event: tên, thuộc tính, thời điểm gửi, mục đích. Không thu thập dữ liệu cá nhân.
+3. Nêu cách test event (debug log) và cách tắt analytics (opt-out).
+4. Cập nhật docs/analytics/ANALYTICS_PLAN.md và docs/legal/PRIVACY_POLICY.md nếu cần.
+5. Không thêm SDK nặng khi chưa đo được lợi ích.`
+      }
+    ]
+  },
+  {
+    id: "production-release",
+    name: "production-disciplines → release-ops",
+    group: "production",
+    badge: "Release",
+    path: "catalog/common-skills/production-disciplines/references/release-ops.md",
+    when: "Build, versioning, Steam/itch/mobile, hotfix, post-launch.",
+    prompts: [
+      {
+        id: "release-build",
+        title: "Chuẩn bị build phát hành",
+        use: "Trước khi gửi build cho người chơi thử hoặc store.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/release-ops.md.
+Game [[GAME]], engine [[ENGINE]], nền tảng [[PLATFORM]]. Chuẩn bị build [demo / playtest / release].
+
+1. Chốt version (semver) và ghi vào project + CHANGELOG.
+2. Kiểm tra export preset, icon, splash, tên file, chữ ký số (nếu Windows), quyền.
+3. Chạy checklist: build sạch từ máy khác, không log debug, save cũ vẫn đọc được, không crash khi thiếu file.
+4. Liệt kê file cần gửi và nơi upload; dung lượng từng nền tảng.
+5. Viết rollback/hotfix plan 5 dòng.
+Báo cáo từng mục [Đạt/Chưa] + bằng chứng; không báo xong khi còn mục Chưa.`
+      },
+      {
+        id: "release-hotfix",
+        title: "Hotfix sau phát hành",
+        use: "Khi có bug S1/S2 trên bản đã phát hành.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/release-ops.md.
+Bug: [mô tả]. Bản đang chạy: [version]. Nền tảng ảnh hưởng: [[PLATFORM]].
+
+1. Tái hiện tối thiểu, xác định phạm vi ảnh hưởng và mức độ (S1–S4).
+2. Chọn cách sửa ít rủi ro nhất; nêu rõ cái gì KHÔNG sửa trong hotfix này.
+3. Test hồi quy: save cũ, màn bị lỗi, luồng chính, build sạch.
+4. Tăng patch version, cập nhật CHANGELOG, ghi chú cho người chơi (ngắn, không đổ lỗi).
+5. Đề xuất cách phòng ngừa lần sau và ghi vào LESSONS_LEARNED.md.`
+      }
+    ]
+  },
+  {
+    id: "production-marketing",
+    name: "production-disciplines → marketing",
+    group: "production",
+    badge: "Marketing",
+    path: "catalog/common-skills/production-disciplines/references/marketing.md",
+    when: "Store page, capsule, screenshot, trailer, press kit, wishlist.",
+    prompts: [
+      {
+        id: "store-page",
+        title: "Viết store page từ gameplay thật",
+        use: "Khi có vertical slice đủ đẹp để chụp ảnh.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/marketing.md.
+Game [[GAME]] — [[GENRE]], nền tảng [[PLATFORM]]. Điểm khác biệt: [1–2 câu].
+
+1. Viết 3 dòng mô tả ngắn: người chơi là ai, làm gì, cảm giác gì. Không dùng tính từ sáo rỗng.
+2. Đề xuất 5 screenshot cần chụp (khoảnh khắc nào, thông tin gì) và 1 capsule concept.
+3. Viết bullet “Tính năng” ngắn, mỗi bullet phải nhìn thấy được trong gameplay.
+4. Ghi rõ asset nào cần làm thêm để đủ bộ ảnh.
+5. Cập nhật docs/marketing/STORE_PAGE.md; không bịa nội dung chưa có trong game.`
+      },
+      {
+        id: "trailer",
+        title: "Trailer beat sheet 30–45 giây",
+        use: "Trước khi dựng trailer hoặc GIF cho itch/Steam.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/marketing.md.
+Game [[GAME]], thể loại [[GENRE]]. Làm beat sheet trailer 30–45 giây.
+
+1. Chia nhịp: hook 0–5s, gameplay chính 5–25s, cao trào 25–35s, logo/CTA 35–45s.
+2. Mỗi nhịp ghi: hình ảnh, hành động, nhạc/SFX, chữ trên màn hình (nếu có).
+3. Chỉ dùng cảnh quay được từ build hiện tại; đánh dấu cảnh cần dựng thêm.
+4. Đề xuất 3 GIF 5–8 giây cho store/itch.
+5. Xuất docs/marketing/TRAILER_BEAT_SHEET.md và danh sách file capture cần quay.`
+      }
+    ]
+  },
+  {
+    id: "production-legal",
+    name: "production-disciplines → legal",
+    group: "production",
+    badge: "Legal",
+    path: "catalog/common-skills/production-disciplines/references/legal.md",
+    when: "EULA, privacy, license asset, AI disclosure, age rating.",
+    prompts: [
+      {
+        id: "legal-audit",
+        title: "Audit license trước phát hành",
+        use: "Trước khi gửi build cho store hoặc bản công khai.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/legal.md.
+Game [[GAME]], nền tảng [[PLATFORM]]. Audit license trước phát hành.
+
+1. Đọc docs/ASSET_CREDITS.md và liệt kê asset thiếu nguồn/license/ghi công.
+2. Kiểm tra riêng: font, nhạc/SFX, asset CC BY, asset AI (điều khoản công cụ), thư viện mã nguồn.
+3. Đối chiếu yêu cầu của store (Steam/itch/mobile) và độ tuổi.
+4. Cập nhật docs/legal/LEGAL_CHECKLIST.md + EULA/PRIVACY nếu có thay đổi.
+5. Trả về danh sách [Đạt/Thiếu] và 3 việc phải sửa trước khi ship.
+Không thay thế tư vấn pháp lý; nêu rõ chỗ cần luật sư nếu có.`
+      },
+      {
+        id: "privacy",
+        title: "Privacy policy khớp dữ liệu thực tế",
+        use: "Khi thêm analytics, crash report hoặc tài khoản.",
+        text: `Kích hoạt \`production-disciplines\`, đọc references/legal.md.
+Game [[GAME]], nền tảng [[PLATFORM]]. Dữ liệu đang thu: [analytics / crash / save cloud / email...].
+
+1. Liệt kê chính xác dữ liệu thu, mục đích, nơi lưu, thời gian giữ, bên thứ ba.
+2. Đối chiếu docs/legal/PRIVACY_POLICY.md; sửa cho khớp, không dùng mẫu chung chung.
+3. Thêm cách người chơi yêu cầu xoá dữ liệu và opt-out.
+4. Kiểm tra hiển thị link privacy trong game/store đúng chỗ.
+5. Báo cáo chỗ còn thiếu và mức rủi ro.`
+      }
+    ]
+  },
+  {
+    id: "visual-qa-playtest",
+    name: "visual-qa-playtest",
+    group: "qa",
+    badge: "Visual QA",
+    path: "catalog/common-skills/visual-qa-playtest/SKILL.md",
+    when: "Tự soi ảnh gameplay, phát hiện lỗi hiển thị, chạy playtest.",
+    prompts: [
+      {
+        id: "vqa-screenshot",
+        title: "Tự soi ảnh gameplay trước khi trình duyệt",
+        use: "Sau khi dựng scene/UI hoặc sửa layout.",
+        text: `Kích hoạt \`visual-qa-playtest\`. Đọc SKILL.md.
+Game [[GAME]], engine [[ENGINE]], nền tảng [[PLATFORM]]. Vừa thay đổi: [[FEATURE]].
+
+1. Chụp ảnh ở 3 trạng thái: menu, gameplay bình thường, khoảnh khắc cao trào.
+2. Kiểm tra theo checklist: text có bị cắt, độ tương phản, HUD che gameplay, asset lệch style, vật thể lơ lửng, hiệu ứng quá mạnh.
+3. So với docs/STYLE_BIBLE.md (palette, silhouette, ánh sáng).
+4. Liệt kê lỗi theo severity kèm ảnh và file liên quan; sửa lỗi nhỏ ngay, lỗi lớn chờ duyệt.
+5. Chỉ gửi ảnh cuối khi không còn lỗi S1/S2.`
+      },
+      {
+        id: "vqa-playtest",
+        title: "Điều hành một buổi playtest 5 người",
+        use: "Khi có bản chơi được 10–15 phút.",
+        text: `Kích hoạt \`visual-qa-playtest\`, đọc SKILL.md và docs/qa/PLAYTEST_PROTOCOL.md.
+Game [[GAME]], build [version], nền tảng [[PLATFORM]].
+
+1. Chuẩn bị: 5 người chưa biết game, 1 người quan sát, script 5 câu hỏi, bản ghi màn hình.
+2. Trong buổi: im lặng, ghi thời điểm dừng, chỗ bối rối, lỗi, câu hỏi đầu tiên của người chơi.
+3. Sau buổi: tổng hợp 3–5 vấn đề lớn nhất, không phải 50 ý kiến lẻ.
+4. Phân loại: hiểu sai hướng dẫn / độ khó / lỗi kỹ thuật / cảm giác.
+5. Cập nhật docs/qa/PLAYTEST_NOTES.md + đề xuất 3 việc sửa tiếp theo, chờ tôi chọn.`
+      }
+    ]
+  },
+  {
+    id: "qa-git-cicd",
+    name: "qa-git-cicd",
+    group: "qa",
+    badge: "QA / CI",
+    path: "catalog/common-skills/qa-git-cicd/SKILL.md",
+    when: "Test headless, GitHub Actions, export tự động, commit hygiene.",
+    prompts: [
+      {
+        id: "ci-setup",
+        title: "Dựng CI test + export cho engine",
+        use: "Khi project đã có test runner hoặc cần build tự động.",
+        text: `Kích hoạt \`qa-git-cicd\`. Đọc SKILL.md.
+Game [[GAME]], engine [[ENGINE]], nền tảng [[PLATFORM]].
+
+1. Kiểm tra tests/test_runner.gd (hoặc test project tương ứng) đã chạy được headless chưa; nếu chưa, tạo smoke test tối thiểu.
+2. Dựng GitHub Actions: checkout → cài engine đúng version → import → test → export.
+3. Cache thư mục import/Library; chỉ upload artifact cần thiết; không commit build.
+4. Thêm bước kiểm tra phiên bản engine khớp project.
+5. Chạy workflow bằng \`workflow_dispatch\` hoặc tag giả trước khi tin tưởng.
+Báo cáo: file workflow, secret cần đặt, thời gian chạy dự kiến, chỗ dễ fail.`
+      },
+      {
+        id: "commit",
+        title: "Checkpoint trước khi kết thúc phiên",
+        use: "Cuối mỗi phiên làm việc.",
+        text: `Kích hoạt \`qa-git-cicd\`. Đọc SKILL.md.
+Kết thúc phiên cho [[FEATURE]] trên [[GAME]].
+
+1. Chạy test/kiểm tra nhanh; nếu fail, không commit — báo rõ lỗi.
+2. Rà diff: không có file build, secret, asset chưa license, log tạm.
+3. Cập nhật .agents/CURRENT_TASK.md: đã xong gì, đang dở gì, bước tiếp theo, file nào cần đọc.
+4. Commit message theo dạng type(scope): mô tả ngắn.
+5. Tóm tắt 3 dòng cho phiên sau; không tóm tắt lại toàn bộ code.`
+      }
+    ]
+  },
+  {
+    id: "caveman",
+    name: "caveman",
+    group: "meta",
+    badge: "Token",
+    path: "catalog/common-skills/caveman/SKILL.md",
+    when: "Khi cần trả lời cực ngắn để tiết kiệm token.",
+    prompts: [
+      {
+        id: "caveman-on",
+        title: "Bật caveman mode",
+        use: "Khi đang sửa hàng loạt hoặc đã hiểu ngữ cảnh.",
+        text: `Bật caveman mode cho phiên này.
+Quy tắc: không chào, không giải thích lại yêu cầu, không tóm tắt code vừa viết.
+Trả lời tối đa 5 dòng hoặc chỉ code + 1 dòng lý do.
+Vẫn phải: cảnh báo rủi ro phá dữ liệu, nêu file đã sửa, và hỏi khi thiếu thông tin quan trọng.
+Nếu tôi nói "stop caveman", quay lại giải thích đầy đủ.`
+      },
+      {
+        id: "caveman-off",
+        title: "Tắt caveman, giải thích đầy đủ",
+        use: "Khi cần hiểu vì sao, không chỉ cần kết quả.",
+        text: `Stop caveman. Giải thích đầy đủ cho người mới:
+1. Vấn đề là gì và vì sao cách cũ sai.
+2. Cách sửa hoạt động ra sao (kèm ví dụ ngắn).
+3. Rủi ro còn lại và cách kiểm tra.
+4. Tôi cần tự làm gì tiếp theo.
+Không dùng thuật ngữ chưa giải thích.`
+      }
+    ]
+  },
+  {
+    id: "godot4-master",
+    name: "godot4-master",
+    group: "engine",
+    badge: "Godot 4",
+    path: "catalog/engine-packs/godot4/godot4-master/SKILL.md",
+    when: "Code Godot 4: node/scene, signal, resource, physics, UI, export.",
+    prompts: [
+      {
+        id: "godot-feature",
+        title: "Implement tính năng trong Godot 4.7",
+        use: "Sau khi spec đã được duyệt.",
+        text: `Kích hoạt \`godot4-master\`. Đọc SKILL.md và CHỈ mở reference khớp việc đang làm.
+Game [[GAME]], Godot 4.7, [[DIM]], nền tảng [[PLATFORM]]. Spec: specs/[[FEATURE]].md.
+
+1. Tóm tắt 5 dòng cách làm: scene/node nào, signal nào, resource nào, autoload nào.
+2. Code GDScript theo cấu trúc scene hiện có; không hardcode đường dẫn tuyệt đối.
+3. Dùng MCP/CLI chạy game headless để test, rồi chụp ảnh gameplay.
+4. Cập nhật tests/test_runner.gd nếu hành vi kiểm tra được tự động.
+5. Báo cáo file sửa, cách chạy, bằng chứng (log/ảnh), và điều gì chưa làm được.
+Không sửa trực tiếp file .glb import; dùng inherited scene.`
+      },
+      {
+        id: "godot-bug",
+        title: "Debug lỗi Godot từ console",
+        use: "Khi có stack trace hoặc hành vi sai trong engine.",
+        text: `Kích hoạt \`godot4-master\`. Đọc SKILL.md.
+Game [[GAME]], Godot 4.7. Lỗi: [dán nguyên văn log/stack trace].
+
+1. Giải thích lỗi bằng 2 câu, chỉ ra file/dòng liên quan.
+2. Nêu giả thuyết khả dĩ nhất và cách kiểm chứng rẻ nhất (print, breakpoint, test tối thiểu).
+3. Sửa đúng nguyên nhân, không che lỗi bằng try/except hoặc bỏ qua cảnh báo.
+4. Chạy lại test + thao tác gây lỗi; dán log sau khi sửa.
+5. Nếu lỗi do API đổi giữa 4.x, ghi rõ version và link tài liệu.`
+      }
+    ]
+  },
+  {
+    id: "unity6",
+    name: "Unity 6 (using-unity global)",
+    group: "engine",
+    badge: "Unity",
+    path: "catalog/engine-packs/unity6/AGENTS.md + plugin global using-unity",
+    when: "Code Unity 6: prefab, ScriptableObject, Addressables, UI Toolkit.",
+    prompts: [
+      {
+        id: "unity-feature",
+        title: "Implement tính năng trong Unity 6",
+        use: "Sau khi spec đã duyệt, project Unity đã mở.",
+        text: `Kích hoạt skill Unity toàn cục \`using-unity\` và đọc AGENTS.md của project.
+Game [[GAME]], Unity 6, [[DIM]], nền tảng [[PLATFORM]]. Spec: specs/[[FEATURE]].md.
+
+1. Tóm tắt 5 dòng: scene/prefab nào, component nào, ScriptableObject nào, event nào.
+2. Code C# theo cấu trúc hiện có; không tạo singleton mới nếu đã có service tương đương.
+3. Test trong Play Mode; thêm EditMode/PlayMode test nếu logic tách được.
+4. Chụp ảnh Game view và ghi lại cấu hình scene.
+5. Báo cáo file sửa, cách chạy, bằng chứng, và cảnh báo nếu có thay đổi ảnh hưởng build.
+Không sửa asset gốc trong Packages/ hoặc thư viện bên thứ ba.`
+      }
+    ]
+  },
+  {
+    id: "phaser-master",
+    name: "phaser-master",
+    group: "engine",
+    badge: "Phaser",
+    path: "catalog/engine-packs/phaser-web/phaser-master/SKILL.md",
+    when: "Game web 2D: scene, arcade physics, asset load, build Vite.",
+    prompts: [
+      {
+        id: "phaser-feature",
+        title: "Implement tính năng trong Phaser",
+        use: "Sau khi spec đã duyệt.",
+        text: `Kích hoạt \`phaser-master\`. Đọc SKILL.md và reference khớp việc đang làm.
+Game [[GAME]], Phaser 3, web [[PLATFORM]]. Spec: specs/[[FEATURE]].md.
+
+1. Tóm tắt 5 dòng: Scene nào, physics group nào, asset key nào, event nào.
+2. Code TypeScript/JS theo cấu trúc hiện có; không load asset trong update loop.
+3. Test bằng \`npm test\`/build; mở trình duyệt kiểm tra FPS, resize, âm thanh sau thao tác người dùng.
+4. Kiểm tra bundle size và số request; ghi lại trước/sau nếu có thay đổi asset.
+5. Báo cáo file sửa, cách chạy, ảnh chụp, và điều gì chưa kiểm tra được.
+Không thêm thư viện nặng nếu không có lý do rõ ràng.`
+      }
+    ]
+  },
+  {
+    id: "other-engine",
+    name: "Engine khác (playbook)",
+    group: "engine",
+    badge: "Other",
+    path: "playbooks/PLAYBOOK_OTHER_ENGINE.md",
+    when: "Unreal, Three.js, PixiJS, Bevy, LÖVE, Pygame...",
+    prompts: [
+      {
+        id: "other-boot",
+        title: "Khởi động project engine lạ",
+        use: "Khi engine chưa có skill riêng trong vault.",
+        text: `Đọc playbooks/PLAYBOOK_OTHER_ENGINE.md trước khi làm bất cứ gì.
+Game [[GAME]], engine [tên + version], [[DIM]], nền tảng [[PLATFORM]].
+
+1. Xác nhận engine có đáp ứng yêu cầu không (export nền tảng, hiệu năng, license).
+2. Đề xuất cấu trúc thư mục tối thiểu và vòng lặp chạy/test.
+3. Tạo smoke test: mở scene, in một dòng log, thoát với exit code 0.
+4. Chỉ ra phần nào của vault dùng được (GDD, spec, QA, production) và phần nào phải tự viết.
+5. Ghi quyết định vào docs/ARCHITECTURE.md; chờ tôi duyệt trước khi code gameplay.`
+      }
+    ]
+  }
+];
+
+const STORAGE_EDITS = "sgv_prompt_edits_v1";
+const STORAGE_CTX = "sgv_prompt_context_v1";
+const TOKENS = ["GAME", "ENGINE", "DIM", "PLATFORM", "GENRE", "FEATURE"];
+const GROUPS = [
+  { id: "all", label: "Tất cả" },
+  { id: "core", label: "Core" },
+  { id: "art", label: "2D/3D" },
+  { id: "production", label: "Production" },
+  { id: "qa", label: "QA" },
+  { id: "engine", label: "Engine" },
+  { id: "meta", label: "Token" }
+];
+
+const state = {
+  query: "",
+  group: "all",
+  ctx: loadJSON(STORAGE_CTX, {
+    GAME: "Tên game của tôi",
+    ENGINE: "Godot 4.7",
+    DIM: "2D",
+    PLATFORM: "PC + Web",
+    GENRE: "platformer",
+    FEATURE: "tính năng hiện tại"
+  }),
+  edits: loadJSON(STORAGE_EDITS, {})
+};
+
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function saveJSON(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ }
+}
+
+function applyContext(text) {
+  return text.replace(/\[\[(GAME|ENGINE|DIM|PLATFORM|GENRE|FEATURE)\]\]/g, (m, key) => {
+    const value = (state.ctx[key] || "").trim();
+    return value || ("[" + key + "]");
+  });
+}
+
+function templateById(id) {
+  for (const skill of SKILLS) {
+    for (const prompt of skill.prompts) {
+      if (prompt.id === id) return prompt;
+    }
+  }
+  return null;
+}
+
+function currentText(prompt) {
+  if (Object.prototype.hasOwnProperty.call(state.edits, prompt.id)) {
+    return state.edits[prompt.id];
+  }
+  return applyContext(prompt.text);
+}
+
+function setText(prompt, value) {
+  state.edits[prompt.id] = value;
+  saveJSON(STORAGE_EDITS, state.edits);
+}
+
+function resetPrompt(prompt) {
+  delete state.edits[prompt.id];
+  saveJSON(STORAGE_EDITS, state.edits);
+}
+
+function contextFromInputs() {
+  const map = {
+    GAME: "ctx-game",
+    ENGINE: "ctx-engine",
+    DIM: "ctx-dim",
+    PLATFORM: "ctx-platform",
+    GENRE: "ctx-genre",
+    FEATURE: "ctx-feature"
+  };
+  for (const key of TOKENS) {
+    const el = document.getElementById(map[key]);
+    state.ctx[key] = el ? el.value : state.ctx[key];
+  }
+  saveJSON(STORAGE_CTX, state.ctx);
+}
+
+function fillContextInputs() {
+  const map = {
+    GAME: "ctx-game",
+    ENGINE: "ctx-engine",
+    DIM: "ctx-dim",
+    PLATFORM: "ctx-platform",
+    GENRE: "ctx-genre",
+    FEATURE: "ctx-feature"
+  };
+  for (const key of TOKENS) {
+    const el = document.getElementById(map[key]);
+    if (el) el.value = state.ctx[key] || "";
+  }
+}
+
+function autoGrow(textarea) {
+  textarea.style.height = "auto";
+  textarea.style.height = Math.min(textarea.scrollHeight + 2, 720) + "px";
+}
+
+function toast(message) {
+  const el = document.getElementById("toast");
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 1600);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    const helper = document.createElement("textarea");
+    helper.value = text;
+    helper.setAttribute("readonly", "");
+    helper.style.position = "fixed";
+    helper.style.opacity = "0";
+    document.body.appendChild(helper);
+    helper.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    document.body.removeChild(helper);
+    return ok;
+  }
+}
+
+const cardsRoot = document.getElementById("cards");
+const emptyEl = document.getElementById("empty");
+const countEl = document.getElementById("count");
+const textareas = new Map();
+const statusEls = new Map();
+
+function matches(skill, prompt) {
+  if (state.group !== "all" && skill.group !== state.group) return false;
+  const q = state.query.trim().toLowerCase();
+  if (!q) return true;
+  const haystack = [
+    skill.name, skill.badge, skill.when, skill.path,
+    prompt.title, prompt.use, prompt.text
+  ].join(" ").toLowerCase();
+  return haystack.includes(q);
+}
+
+function render() {
+  cardsRoot.textContent = "";
+  textareas.clear();
+  statusEls.clear();
+
+  let visibleSkills = 0;
+  let visiblePrompts = 0;
+
+  for (const skill of SKILLS) {
+    const prompts = skill.prompts.filter((p) => matches(skill, p));
+    if (prompts.length === 0) continue;
+    visibleSkills++;
+    visiblePrompts += prompts.length;
+
+    const card = document.createElement("article");
+    card.className = "card panel";
+    card.id = "skill-" + skill.id;
+
+    const head = document.createElement("div");
+    head.className = "card-head";
+    const h3 = document.createElement("h3");
+    h3.textContent = skill.name;
+    const badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = skill.badge;
+    head.appendChild(h3);
+    head.appendChild(badge);
+
+    const path = document.createElement("code");
+    path.className = "path";
+    path.textContent = skill.path;
+
+    const when = document.createElement("p");
+    when.className = "when";
+    when.textContent = skill.when;
+
+    card.appendChild(head);
+    card.appendChild(path);
+    card.appendChild(when);
+
+    for (const prompt of prompts) {
+      const block = document.createElement("div");
+      block.className = "prompt";
+
+      const top = document.createElement("div");
+      top.className = "prompt-top";
+      const h4 = document.createElement("h4");
+      h4.textContent = prompt.title;
+      const jump = document.createElement("a");
+      jump.href = "#skill-" + skill.id;
+      jump.className = "note";
+      jump.textContent = "#" + skill.id;
+      top.appendChild(h4);
+      top.appendChild(jump);
+
+      const use = document.createElement("p");
+      use.className = "prompt-use";
+      use.textContent = "Dùng khi: " + prompt.use;
+
+      const ta = document.createElement("textarea");
+      ta.id = "ta-" + prompt.id;
+      ta.spellcheck = false;
+      ta.value = currentText(prompt);
+      ta.setAttribute("aria-label", prompt.title);
+      ta.addEventListener("input", () => {
+        setText(prompt, ta.value);
+        autoGrow(ta);
+        const status = statusEls.get(prompt.id);
+        if (status) status.textContent = "Đã lưu chỉnh sửa trên máy bạn";
+      });
+      textareas.set(prompt.id, ta);
+
+      const actions = document.createElement("div");
+      actions.className = "prompt-actions";
+
+      const copyBtn = document.createElement("button");
+      copyBtn.className = "primary small";
+      copyBtn.textContent = "Copy prompt";
+      copyBtn.addEventListener("click", async () => {
+        const ok = await copyText(ta.value);
+        if (ok) {
+          copyBtn.textContent = "Đã copy ✓";
+          copyBtn.classList.add("copied");
+          toast("Đã copy: " + prompt.title);
+          setTimeout(() => {
+            copyBtn.textContent = "Copy prompt";
+            copyBtn.classList.remove("copied");
+          }, 1600);
+        } else {
+          toast("Không copy được — chọn toàn bộ text và Ctrl+C");
+          ta.focus();
+          ta.select();
+        }
+      });
+
+      const resetBtn = document.createElement("button");
+      resetBtn.className = "ghost small";
+      resetBtn.textContent = "Về bản gốc";
+      resetBtn.addEventListener("click", () => {
+        resetPrompt(prompt);
+        ta.value = currentText(prompt);
+        autoGrow(ta);
+        const status = statusEls.get(prompt.id);
+        if (status) status.textContent = "Đã khôi phục prompt gốc";
+      });
+
+      const status = document.createElement("span");
+      status.className = "status";
+      statusEls.set(prompt.id, status);
+
+      actions.appendChild(copyBtn);
+      actions.appendChild(resetBtn);
+      actions.appendChild(status);
+
+      block.appendChild(top);
+      block.appendChild(use);
+      block.appendChild(ta);
+      block.appendChild(actions);
+      card.appendChild(block);
+    }
+
+    cardsRoot.appendChild(card);
+    requestAnimationFrame(() => {
+      for (const prompt of prompts) {
+        const ta = textareas.get(prompt.id);
+        if (ta) autoGrow(ta);
+      }
+    });
+  }
+
+  emptyEl.hidden = visiblePrompts !== 0;
+  countEl.textContent = visiblePrompts + " prompt / " + visibleSkills + " skill";
+}
+
+function renderChips() {
+  const root = document.getElementById("chips");
+  root.textContent = "";
+  for (const group of GROUPS) {
+    const btn = document.createElement("button");
+    btn.className = "chip" + (state.group === group.id ? " active" : "");
+    btn.textContent = group.label;
+    btn.addEventListener("click", () => {
+      state.group = group.id;
+      renderChips();
+      render();
+    });
+    root.appendChild(btn);
+  }
+}
+
+document.getElementById("search").addEventListener("input", (e) => {
+  state.query = e.target.value;
+  render();
+});
+
+document.getElementById("apply-context").addEventListener("click", () => {
+  contextFromInputs();
+  const editedCount = Object.keys(state.edits).length;
+  if (editedCount > 0 && !confirm("Ghi đè " + editedCount + " prompt bạn đã sửa tay bằng bản có ngữ cảnh mới?")) {
+    render();
+    return;
+  }
+  state.edits = {};
+  for (const skill of SKILLS) {
+    for (const prompt of skill.prompts) {
+      state.edits[prompt.id] = applyContext(prompt.text);
+    }
+  }
+  saveJSON(STORAGE_EDITS, state.edits);
+  render();
+  toast("Đã áp dụng ngữ cảnh cho toàn bộ prompt");
+});
+
+document.getElementById("reset-edits").addEventListener("click", () => {
+  if (!confirm("Khôi phục toàn bộ prompt gốc? Các chỉnh sửa tay sẽ mất.")) return;
+  state.edits = {};
+  saveJSON(STORAGE_EDITS, state.edits);
+  render();
+  toast("Đã khôi phục prompt gốc");
+});
+
+for (const key of TOKENS) {
+  const el = document.getElementById("ctx-" + key.toLowerCase());
+  if (el) {
+    el.addEventListener("change", () => {
+      contextFromInputs();
+      // Cập nhật các prompt chưa bị sửa tay ngay khi đổi ngữ cảnh.
+      for (const skill of SKILLS) {
+        for (const prompt of skill.prompts) {
+          if (Object.prototype.hasOwnProperty.call(state.edits, prompt.id)) continue;
+          const ta = textareas.get(prompt.id);
+          if (ta) {
+            ta.value = applyContext(prompt.text);
+            autoGrow(ta);
+          }
+        }
+      }
+      toast("Đã cập nhật ngữ cảnh");
+    });
+  }
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+    e.preventDefault();
+    document.getElementById("search").focus();
+  }
+  if (e.key === "Escape" && document.activeElement.id === "search") {
+    document.getElementById("search").value = "";
+    state.query = "";
+    render();
+  }
+});
+
+document.getElementById("stat-skills").textContent = String(SKILLS.length);
+document.getElementById("stat-prompts").textContent = String(SKILLS.reduce((sum, s) => sum + s.prompts.length, 0));
+fillContextInputs();
+renderChips();
+render();
+</script>
+</body>
+</html>
