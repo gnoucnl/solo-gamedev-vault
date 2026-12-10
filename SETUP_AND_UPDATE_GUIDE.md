@@ -52,7 +52,7 @@ Nếu muốn AI tự làm toàn bộ, mở thư mục dự án mới và gửi c
 
 Mở thư mục game mới của bạn và đi đúng 5 bước sau cho từng tính năng. Trước mỗi phiên, mở `.agents/CURRENT_TASK.md` để AI biết đang làm gì mà không phải quét cả repo:
 
-> **Muốn copy prompt nhanh theo từng skill?** Mở [`prompts/SKILL_PROMPTS.html`](./prompts/SKILL_PROMPTS.html): điền ngữ cảnh một lần, chọn skill, sửa nhẹ rồi copy — không cần nhớ prompt nào thuộc skill nào.
+> **Muốn tạo prompt nhanh theo từng skill?** Mở [`prompts/SKILL_PROMPTS.html`](./prompts/SKILL_PROMPTS.html): nhập ngữ cảnh (có ô ngữ cảnh riêng), chọn nhóm/công cụ, prompt hiện ngay bên dưới để copy.
 
 1. **Khóa Ý Tưởng & Vertical Slice:** Dùng mẫu `prompts/01-gdd-and-vertical-slice.md` → AI điền `docs/GDD.md` (1 trang) → **Bạn duyệt**.
 2. **Viết Spec ngắn trước khi code:** Dùng `prompts/02-write-feature-spec.md` → AI tạo `specs/<tinh-nang>.md` → **Bạn duyệt**.

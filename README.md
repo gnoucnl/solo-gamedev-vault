@@ -4,7 +4,7 @@ Bộ khung **quy trình + skill + template** để làm game indie với AI agen
 
 > **Đây không phải một project game.** Đây là kho tài nguyên dùng để tạo ra các project game riêng. Mỗi game mới sẽ được provision ra một thư mục riêng, có `AGENTS.md`, skill, GDD/spec, skeleton và CI/CD của nó.
 
-- **Phiên bản:** `1.4.1`
+- **Phiên bản:** `1.4.2`
 - **Trạng thái:** đủ để prototype, vertical slice và tiến tới phát hành thương mại nhỏ; xem [Phạm vi](#5-phạm-vi).
 - **Engine hỗ trợ:** Godot 4 (mặc định), Unity 6, Phaser, engine khác.
 
@@ -52,7 +52,7 @@ Bắt lệch version, link gãy, skill thiếu frontmatter/reference, thiếu fi
 
 ### 1.4. Quy trình làm việc
 
-> **Cần prompt copy-paste theo từng skill?** Mở [`prompts/SKILL_PROMPTS.html`](./prompts/SKILL_PROMPTS.html) — 20 nhóm skill, 37 prompt, có ô ngữ cảnh chung (`[[GAME]]`, `[[ENGINE]]`...), nút copy và lưu chỉnh sửa trên máy.
+> **Cần tạo prompt nhanh?** Mở [`prompts/SKILL_PROMPTS.html`](./prompts/SKILL_PROMPTS.html) — nhập ngữ cảnh (kể cả ngữ cảnh riêng), chọn nhóm/công cụ, prompt hiện ngay bên dưới để copy; có thể thêm công cụ tự định nghĩa.
 
 1. `prompts/01-gdd-and-vertical-slice.md` → duyệt GDD.
 2. `prompts/02-write-feature-spec.md` → duyệt spec.
@@ -77,7 +77,7 @@ solo-gamedev-vault/
 ├─ AGENTS.md                  # Quy tắc cho AI khi mở chính vault
 ├─ MASTER_ROUTER.md           # Điểm vào: chọn engine → chọn playbook
 ├─ playbooks/                 # Hướng dẫn cài đặt theo engine
-├─ prompts/                   # Prompt thực chiến 01 → 15 + SKILL_PROMPTS.html (copy-paste theo skill)
+├─ prompts/                   # Prompt thực chiến 01 → 15 + SKILL_PROMPTS.html (Prompt Builder)
 ├─ catalog/
 │  ├─ common-skills/          # Skill dùng chung (architect, art, QA, production-disciplines, caveman...)
 │  └─ engine-packs/           # AGENTS.md + skill riêng từng engine
@@ -152,6 +152,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\04-commit-vault.ps1 -Message 
 - Godot **4.7.2**: import project, chạy `tests/test_runner.gd`, mở scene headless — OK.
 - Godot **4.7.2**: export **Web** (9 file, ~40 MB) và **Windows** (~109 MB) từ preset `web`/`windows` — OK.
 - Blender **5.2.5**: `validate_asset.py`, `cleanup_and_export_glb.py` (decimate → GLB + `-col`), `bake_high_to_low.py` (albedo + normal PNG) — OK.
+- **Prompt Builder HTML**: 20 skill/37 prompt, ngữ cảnh riêng, thêm/xoá công cụ tự định nghĩa, copy prompt — OK (test trong trình duyệt).
 
 **Còn cần bạn tự làm / kiểm chứng:**
 - Cài **export templates** đúng version Godot trên máy/CI (script không tự cài).

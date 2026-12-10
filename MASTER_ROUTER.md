@@ -40,7 +40,7 @@ Hỏi (nếu người dùng chưa nói rõ) hoặc nhận diện từ thư mục
 * **QA asset 3D tự động:** `blender-scripts/validate_asset.py` (tris/texture/UV/normal/origin/collider)
 * **Pseudo-localization:** `scripts/pseudo-localize.py` (phát hiện UI tràn trước khi dịch thật)
 * **Bộ Prompt mẫu thực chiến (GDD → Spec → MCP → Art/Audio → Feel → UI/Save → Performance → Localization → QA → Release → Post-launch):** `prompts/` (01–15)
-* **Prompt copy-paste theo từng skill (offline, có ô ngữ cảnh chung + nút copy):** `prompts/SKILL_PROMPTS.html` (20 nhóm skill, 37 prompt)
+* **Prompt Builder theo từng skill (offline, ngữ cảnh riêng, công cụ tự thêm, copy ngay):** `prompts/SKILL_PROMPTS.html` (20 nhóm skill, 37 prompt)
 * **Production disciplines (audio, save, input, UI, performance, level/camera, QA, release, marketing, legal):** `catalog/common-skills/production-disciplines/`
 * **Template QA / marketing / legal / release / analytics:** `templates/qa/`, `templates/marketing/`, `templates/legal/`, `templates/release/`, `templates/analytics/`
 * **Kinh nghiệm tích lũy qua các dự án:** `LESSONS_LEARNED.md`

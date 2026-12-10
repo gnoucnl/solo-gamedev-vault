@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prompt Library — Solo Game Dev Vault</title>
+<title>Prompt Builder — Solo Game Dev Vault</title>
 <style>
   :root {
     --bg: #f6f7f9;
@@ -122,8 +122,46 @@
   }
   .toast.show { opacity: 1; transform: translateY(0); }
   footer { border-top: 1px solid var(--line); padding: 20px 0 40px; color: var(--muted); font-size: 13px; }
+
+  /* Prompt Builder */
+  .builder-head, .lib-head {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between;
+  }
+  .builder-head h2, .lib-head h2 { margin: 0 0 4px; }
+  label.field select {
+    width: 100%; margin-top: 4px; padding: 9px 11px; border: 1px solid var(--line);
+    border-radius: 8px; font: inherit; color: var(--ink); background: #fff;
+  }
+  label.field select:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  label.field.full { grid-column: 1 / -1; }
+  textarea.light {
+    background: #fff; color: var(--ink); border: 1px solid var(--line);
+    min-height: 64px; margin-top: 4px; font-size: 13px;
+  }
+  textarea.light:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .select-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px; margin-top: 14px;
+  }
+  .output { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .output-head {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; justify-content: space-between;
+  }
+  .output-head h3 { margin: 0 0 2px; font-size: 16px; }
+  .output-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  #output-prompt { min-height: 220px; }
+  .output .note { margin: 6px 0 0; }
+  .custom-tool {
+    margin-top: 12px; padding: 14px; border: 1px dashed var(--line);
+    border-radius: 10px; background: #fbfcfe;
+  }
+  .custom-tool .ctx-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .custom-tool .ctx-actions { margin-top: 10px; }
+  button.danger { color: #b42318; border-color: #f2b8b5; background: #fff; }
+  .error { color: #b42318; }
   @media print {
-    .toolbar, .ctx-actions, .prompt-actions, .toast, header.hero { display: none !important; }
+    .toolbar, .ctx-actions, .output-actions, .prompt-actions, .toast, .custom-tool,
+    .lib-head button, #builder-reset, header.hero { display: none !important; }
     body { background: #fff; }
     section.panel, .card { box-shadow: none; break-inside: avoid; }
     textarea { color: #000; background: #fff; border: 1px solid #999; height: auto; }
@@ -134,8 +172,8 @@
 
 <header class="hero">
   <div class="wrap">
-    <h1>Prompt Library — Solo Game Dev Vault</h1>
-    <p>Prompt copy-paste cho từng skill. Điền ô ngữ cảnh một lần, chọn skill đang dùng, sửa vài chữ rồi dán cho agent. Không cần đọc cả vault.</p>
+    <h1>Prompt Builder — Solo Game Dev Vault</h1>
+    <p>Nhập ngữ cảnh của bạn, chọn nhóm và công cụ, prompt hiện ngay bên dưới để copy. Không cần đọc cả vault.</p>
     <div class="stats">
       <span class="stat"><b id="stat-skills">0</b> skill</span>
       <span class="stat"><b id="stat-prompts">0</b> prompt</span>
@@ -147,31 +185,91 @@
 
 <main class="wrap">
 
-  <section class="panel">
-    <h2>Cách dùng (30 giây)</h2>
-    <p class="hint">Mỗi prompt đã gắn đúng skill và đúng file reference. Chỉ cần thay phần trong <code>[[...]]</code>.</p>
-    <div class="steps">
-      <div class="step"><b>1. Điền ngữ cảnh</b><span>Tên game, engine, 2D/3D, nền tảng, thể loại. Sau đó bấm “Áp dụng ngữ cảnh”.</span></div>
-      <div class="step"><b>2. Chọn đúng skill</b><span>Dùng ô tìm kiếm hoặc chip lọc. Mỗi phiên chỉ nên dùng 1 skill chính.</span></div>
-      <div class="step"><b>3. Sửa nhẹ &amp; copy</b><span>Thay <code>[[FEATURE]]</code> bằng tính năng thật, thêm ràng buộc nếu có, bấm Copy rồi dán.</span></div>
+  <section class="panel" id="builder">
+    <div class="builder-head">
+      <div>
+        <h2>Prompt Builder</h2>
+        <p class="hint">1. Nhập ngữ cảnh → 2. Chọn nhóm &amp; công cụ → 3. Prompt hiện bên dưới, copy ngay.</p>
+      </div>
+      <button class="ghost small" id="builder-reset">Xoá ngữ cảnh</button>
+    </div>
+
+    <div class="ctx-grid">
+      <label class="field">Tên game<input id="ctx-game" value="Tên game của tôi" autocomplete="off"></label>
+      <label class="field">Engine<input id="ctx-engine" value="Godot 4.7" autocomplete="off"></label>
+      <label class="field">Chiều game<input id="ctx-dim" value="2D" autocomplete="off"></label>
+      <label class="field">Nền tảng<input id="ctx-platform" value="PC + Web" autocomplete="off"></label>
+      <label class="field">Thể loại<input id="ctx-genre" value="platformer" autocomplete="off"></label>
+      <label class="field">Tính năng hiện tại<input id="ctx-feature" value="tính năng hiện tại" autocomplete="off"></label>
+    </div>
+
+    <label class="field full" style="margin-top:12px">Ngữ cảnh riêng (tự do)
+      <textarea id="ctx-custom" class="light" rows="2" placeholder="Ví dụ: game mobile dọc, 1 người làm, pixel art 16px, không dùng AI 3D, deadline 2 tháng..."></textarea>
+    </label>
+
+    <div class="select-grid">
+      <label class="field">Nhóm công cụ<select id="pick-group"></select></label>
+      <label class="field">Công cụ / skill<select id="pick-skill"></select></label>
+      <label class="field">Prompt<select id="pick-prompt"></select></label>
+    </div>
+
+    <div class="ctx-actions">
+      <button class="ghost" id="add-custom-tool">＋ Thêm công cụ khác</button>
+      <button class="ghost small danger" id="custom-delete" hidden>Xoá công cụ tự thêm</button>
+      <span class="note">Công cụ tự thêm được lưu trên máy bạn.</span>
+    </div>
+
+    <div class="custom-tool" id="custom-tool-form" hidden>
+      <div class="ctx-grid">
+        <label class="field">Tên công cụ
+          <input id="custom-name" placeholder="Ví dụ: Kiểm tra license asset" autocomplete="off">
+        </label>
+        <label class="field">Nhóm / tag (tuỳ chọn)
+          <input id="custom-tag" placeholder="Ví dụ: Audio, UI, Pháp lý" list="custom-tag-list" autocomplete="off">
+        </label>
+      </div>
+      <datalist id="custom-tag-list">
+        <option value="Core"></option>
+        <option value="2D/3D"></option>
+        <option value="Production"></option>
+        <option value="QA"></option>
+        <option value="Engine"></option>
+        <option value="Token"></option>
+        <option value="Khác"></option>
+      </datalist>
+      <label class="field full" style="margin-top:10px">Việc cần làm
+        <textarea id="custom-instruction" class="light" rows="2" placeholder="Mô tả ngắn công cụ này cần làm gì..."></textarea>
+      </label>
+      <div class="ctx-actions">
+        <button class="primary small" id="custom-save">Lưu công cụ</button>
+        <button class="ghost small" id="custom-cancel">Huỷ</button>
+        <span class="note error" id="custom-error"></span>
+      </div>
+    </div>
+
+    <div class="output">
+      <div class="output-head">
+        <div>
+          <h3 id="output-title">Prompt của bạn</h3>
+          <p class="note" id="output-meta"></p>
+        </div>
+        <div class="output-actions">
+          <button class="primary" id="copy-output">Copy prompt</button>
+          <button class="ghost small" id="download-output">Tải .md</button>
+        </div>
+      </div>
+      <textarea id="output-prompt" spellcheck="false" aria-label="Prompt được tạo"></textarea>
+      <p class="note">Có thể sửa trực tiếp trước khi copy. Đổi ngữ cảnh hoặc công cụ sẽ tạo lại prompt.</p>
     </div>
   </section>
 
   <section class="panel">
-    <h2>Ngữ cảnh dùng chung</h2>
-    <p class="hint">Các giá trị này thay vào token <code>[[GAME]]</code>, <code>[[ENGINE]]</code>... trong mọi prompt chưa bị bạn sửa tay.</p>
-    <div class="ctx-grid">
-      <label class="field">Tên game<input id="ctx-game" value="Tên game của tôi"></label>
-      <label class="field">Engine<input id="ctx-engine" value="Godot 4.7"></label>
-      <label class="field">Chiều game<input id="ctx-dim" value="2D"></label>
-      <label class="field">Nền tảng<input id="ctx-platform" value="PC + Web"></label>
-      <label class="field">Thể loại<input id="ctx-genre" value="platformer"></label>
-      <label class="field">Tính năng hiện tại<input id="ctx-feature" value="tính năng hiện tại"></label>
-    </div>
-    <div class="ctx-actions">
-      <button class="primary" id="apply-context">Áp dụng ngữ cảnh vào tất cả prompt</button>
-      <button class="ghost" id="reset-edits">Khôi phục tất cả prompt gốc</button>
-      <span class="note">Sửa tay được lưu trong trình duyệt; “Khôi phục” xoá các sửa đổi đó.</span>
+    <div class="lib-head">
+      <div>
+        <h2>Thư viện đầy đủ</h2>
+        <p class="hint">Toàn bộ prompt gốc; công cụ tự thêm cũng xuất hiện ở đây. Tìm kiếm, sửa và copy từng prompt.</p>
+      </div>
+      <button class="ghost small" id="reset-edits">Khôi phục prompt gốc</button>
     </div>
   </section>
 
@@ -190,7 +288,7 @@
 
 <footer class="wrap">
   <p><b>Quy tắc tiết kiệm token:</b> 1 tính năng = 1 phiên; chỉ đọc 1 skill + 1–2 reference; luôn yêu cầu bằng chứng (log, ảnh, test) trước khi duyệt; kết thúc phiên bằng cập nhật <code>.agents/CURRENT_TASK.md</code> và commit.</p>
-  <p>Sinh từ vault v1.4.1. Prompt chỉ là điểm khởi đầu — đọc <code>AGENTS.md</code> của project để biết luật cụ thể.</p>
+  <p>Sinh từ vault v1.4.2. Prompt chỉ là điểm khởi đầu — đọc <code>AGENTS.md</code> của project để biết luật cụ thể.</p>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -901,7 +999,25 @@ Game [[GAME]], engine [tên + version], [[DIM]], nền tảng [[PLATFORM]].
 
 const STORAGE_EDITS = "sgv_prompt_edits_v1";
 const STORAGE_CTX = "sgv_prompt_context_v1";
+const STORAGE_CUSTOM_CTX = "sgv_prompt_custom_context_v1";
+const STORAGE_CUSTOM_TOOLS = "sgv_prompt_custom_tools_v1";
 const TOKENS = ["GAME", "ENGINE", "DIM", "PLATFORM", "GENRE", "FEATURE"];
+const FIELD_MAP = {
+  GAME: "ctx-game",
+  ENGINE: "ctx-engine",
+  DIM: "ctx-dim",
+  PLATFORM: "ctx-platform",
+  GENRE: "ctx-genre",
+  FEATURE: "ctx-feature"
+};
+const DEFAULT_CTX = {
+  GAME: "Tên game của tôi",
+  ENGINE: "Godot 4.7",
+  DIM: "2D",
+  PLATFORM: "PC + Web",
+  GENRE: "platformer",
+  FEATURE: "tính năng hiện tại"
+};
 const GROUPS = [
   { id: "all", label: "Tất cả" },
   { id: "core", label: "Core" },
@@ -909,22 +1025,9 @@ const GROUPS = [
   { id: "production", label: "Production" },
   { id: "qa", label: "QA" },
   { id: "engine", label: "Engine" },
-  { id: "meta", label: "Token" }
+  { id: "meta", label: "Token" },
+  { id: "custom", label: "Tự thêm" }
 ];
-
-const state = {
-  query: "",
-  group: "all",
-  ctx: loadJSON(STORAGE_CTX, {
-    GAME: "Tên game của tôi",
-    ENGINE: "Godot 4.7",
-    DIM: "2D",
-    PLATFORM: "PC + Web",
-    GENRE: "platformer",
-    FEATURE: "tính năng hiện tại"
-  }),
-  edits: loadJSON(STORAGE_EDITS, {})
-};
 
 function loadJSON(key, fallback) {
   try {
@@ -939,20 +1042,91 @@ function saveJSON(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ }
 }
 
+const savedCtx = loadJSON(STORAGE_CTX, {});
+const savedCustomCtx = loadJSON(STORAGE_CUSTOM_CTX, "");
+const savedEdits = loadJSON(STORAGE_EDITS, {});
+const savedTools = loadJSON(STORAGE_CUSTOM_TOOLS, []);
+
+const state = {
+  query: "",
+  group: "all",
+  ctx: Object.assign({}, DEFAULT_CTX, savedCtx && typeof savedCtx === "object" && !Array.isArray(savedCtx) ? savedCtx : {}),
+  customCtx: typeof savedCustomCtx === "string" ? savedCustomCtx : "",
+  edits: savedEdits && typeof savedEdits === "object" && !Array.isArray(savedEdits) ? savedEdits : {},
+  customTools: Array.isArray(savedTools) ? savedTools.filter((t) => t && t.id && t.name) : [],
+  pickGroup: "core",
+  pickSkill: null,
+  pickPrompt: null
+};
+
 function applyContext(text) {
-  return text.replace(/\[\[(GAME|ENGINE|DIM|PLATFORM|GENRE|FEATURE)\]\]/g, (m, key) => {
+  return String(text || "").replace(/\[\[(GAME|ENGINE|DIM|PLATFORM|GENRE|FEATURE)\]\]/g, (m, key) => {
     const value = (state.ctx[key] || "").trim();
     return value || ("[" + key + "]");
   });
 }
 
-function templateById(id) {
-  for (const skill of SKILLS) {
-    for (const prompt of skill.prompts) {
-      if (prompt.id === id) return prompt;
-    }
+function contextFromInputs() {
+  for (const key of TOKENS) {
+    const el = document.getElementById(FIELD_MAP[key]);
+    if (el) state.ctx[key] = el.value;
   }
-  return null;
+  const customEl = document.getElementById("ctx-custom");
+  state.customCtx = customEl ? customEl.value : "";
+  saveJSON(STORAGE_CTX, state.ctx);
+  saveJSON(STORAGE_CUSTOM_CTX, state.customCtx);
+}
+
+function fillContextInputs() {
+  for (const key of TOKENS) {
+    const el = document.getElementById(FIELD_MAP[key]);
+    if (el) el.value = state.ctx[key] || "";
+  }
+  const customEl = document.getElementById("ctx-custom");
+  if (customEl) customEl.value = state.customCtx || "";
+}
+
+function customToolText(tool) {
+  const name = String(tool.name || "Công cụ tự thêm");
+  const instruction = String(tool.instruction || "");
+  const tag = tool.tag ? " [" + String(tool.tag) + "]" : "";
+  return "Kích hoạt công cụ \"" + name + "\"" + tag + ". Đọc tài liệu liên quan trong vault trước khi làm.\n" +
+    "Game: [[GAME]] — [[GENRE]], [[DIM]], engine [[ENGINE]], nền tảng [[PLATFORM]].\n" +
+    "Việc cần làm: " + instruction;
+}
+
+function customToolAsSkill(tool) {
+  const name = String(tool.name || "Công cụ tự thêm");
+  const instruction = String(tool.instruction || "");
+  const tag = tool.tag ? String(tool.tag) : "";
+  return {
+    id: "custom-" + tool.id,
+    name: name,
+    group: "custom",
+    badge: tag ? "Tự thêm · " + tag : "Tự thêm",
+    path: "Công cụ tự thêm (lưu trên máy bạn)",
+    when: instruction || "Công cụ do bạn tự định nghĩa.",
+    prompts: [{
+      id: "custom-prompt-" + tool.id,
+      title: name,
+      use: "Prompt tự sinh từ công cụ bạn thêm.",
+      text: customToolText(tool)
+    }]
+  };
+}
+
+function allSkills() {
+  return SKILLS.concat(state.customTools.map(customToolAsSkill));
+}
+
+function skillsForPickGroup(group) {
+  const all = allSkills();
+  if (group === "all") return all;
+  return all.filter((s) => s.group === group);
+}
+
+function currentPickSkill() {
+  return skillsForPickGroup(state.pickGroup).find((s) => s.id === state.pickSkill) || null;
 }
 
 function currentText(prompt) {
@@ -970,37 +1144,6 @@ function setText(prompt, value) {
 function resetPrompt(prompt) {
   delete state.edits[prompt.id];
   saveJSON(STORAGE_EDITS, state.edits);
-}
-
-function contextFromInputs() {
-  const map = {
-    GAME: "ctx-game",
-    ENGINE: "ctx-engine",
-    DIM: "ctx-dim",
-    PLATFORM: "ctx-platform",
-    GENRE: "ctx-genre",
-    FEATURE: "ctx-feature"
-  };
-  for (const key of TOKENS) {
-    const el = document.getElementById(map[key]);
-    state.ctx[key] = el ? el.value : state.ctx[key];
-  }
-  saveJSON(STORAGE_CTX, state.ctx);
-}
-
-function fillContextInputs() {
-  const map = {
-    GAME: "ctx-game",
-    ENGINE: "ctx-engine",
-    DIM: "ctx-dim",
-    PLATFORM: "ctx-platform",
-    GENRE: "ctx-genre",
-    FEATURE: "ctx-feature"
-  };
-  for (const key of TOKENS) {
-    const el = document.getElementById(map[key]);
-    if (el) el.value = state.ctx[key] || "";
-  }
 }
 
 function autoGrow(textarea) {
@@ -1035,6 +1178,150 @@ async function copyText(text) {
   }
 }
 
+function populatePickGroups() {
+  const sel = document.getElementById("pick-group");
+  sel.textContent = "";
+  for (const group of GROUPS) {
+    const opt = document.createElement("option");
+    opt.value = group.id;
+    opt.textContent = group.label + (group.id === "custom" ? " (" + state.customTools.length + ")" : "");
+    sel.appendChild(opt);
+  }
+  if (!GROUPS.some((g) => g.id === state.pickGroup)) state.pickGroup = "core";
+  sel.value = state.pickGroup;
+}
+
+function populatePickSkills() {
+  const sel = document.getElementById("pick-skill");
+  const skills = skillsForPickGroup(state.pickGroup);
+  sel.textContent = "";
+
+  if (skills.length === 0) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = state.pickGroup === "custom"
+      ? "Chưa có — bấm “＋ Thêm công cụ khác”"
+      : "Không có công cụ trong nhóm này";
+    sel.appendChild(opt);
+    sel.disabled = true;
+    state.pickSkill = "";
+    state.pickPrompt = "";
+    populatePickPrompts();
+    return;
+  }
+
+  sel.disabled = false;
+  for (const skill of skills) {
+    const opt = document.createElement("option");
+    opt.value = skill.id;
+    opt.textContent = skill.name;
+    sel.appendChild(opt);
+  }
+  if (!skills.some((s) => s.id === state.pickSkill)) state.pickSkill = skills[0].id;
+  sel.value = state.pickSkill;
+  populatePickPrompts();
+}
+
+function populatePickPrompts() {
+  const sel = document.getElementById("pick-prompt");
+  const skill = currentPickSkill();
+  sel.textContent = "";
+
+  if (!skill) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "Chọn công cụ trước";
+    sel.appendChild(opt);
+    sel.disabled = true;
+    state.pickPrompt = "";
+    buildPrompt();
+    return;
+  }
+
+  sel.disabled = false;
+  for (const prompt of skill.prompts) {
+    const opt = document.createElement("option");
+    opt.value = prompt.id;
+    opt.textContent = prompt.title;
+    sel.appendChild(opt);
+  }
+  if (!skill.prompts.some((p) => p.id === state.pickPrompt)) state.pickPrompt = skill.prompts[0].id;
+  sel.value = state.pickPrompt;
+  buildPrompt();
+}
+
+function buildPrompt() {
+  const out = document.getElementById("output-prompt");
+  const titleEl = document.getElementById("output-title");
+  const metaEl = document.getElementById("output-meta");
+  const delBtn = document.getElementById("custom-delete");
+  const skill = currentPickSkill();
+  const prompt = skill ? (skill.prompts.find((p) => p.id === state.pickPrompt) || skill.prompts[0]) : null;
+
+  if (!skill || !prompt) {
+    out.value = "Chưa có công cụ. Bấm “＋ Thêm công cụ khác” để tạo công cụ đầu tiên.";
+    titleEl.textContent = "Prompt của bạn";
+    metaEl.textContent = "";
+    delBtn.hidden = true;
+    autoGrow(out);
+    return;
+  }
+
+  let text = applyContext(prompt.text);
+  const custom = state.customCtx.trim();
+  if (custom) text += "\n\n---\nNgữ cảnh riêng:\n" + custom;
+
+  out.value = text;
+  titleEl.textContent = prompt.title;
+  metaEl.textContent = skill.name + " · " + skill.path + " · " + text.length + " ký tự";
+  delBtn.hidden = !(skill.group === "custom");
+  autoGrow(out);
+}
+
+function showCustomForm(show) {
+  const form = document.getElementById("custom-tool-form");
+  form.hidden = !show;
+  if (show) {
+    document.getElementById("custom-error").textContent = "";
+    document.getElementById("custom-name").focus();
+  }
+}
+
+function saveCustomTool() {
+  const nameEl = document.getElementById("custom-name");
+  const tagEl = document.getElementById("custom-tag");
+  const instructionEl = document.getElementById("custom-instruction");
+  const errorEl = document.getElementById("custom-error");
+  const name = nameEl.value.trim();
+  const tag = tagEl.value.trim();
+  const instruction = instructionEl.value.trim();
+
+  errorEl.textContent = "";
+  if (!name) {
+    errorEl.textContent = "Nhập tên công cụ.";
+    nameEl.focus();
+    return;
+  }
+  if (!instruction) {
+    errorEl.textContent = "Nhập việc cần làm.";
+    instructionEl.focus();
+    return;
+  }
+
+  const id = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  state.customTools.push({ id: id, name: name, tag: tag, instruction: instruction, createdAt: new Date().toISOString() });
+  saveJSON(STORAGE_CUSTOM_TOOLS, state.customTools);
+
+  state.pickGroup = "custom";
+  state.pickSkill = "custom-" + id;
+  state.pickPrompt = "custom-prompt-" + id;
+  populatePickGroups();
+  populatePickSkills();
+  render();
+  showCustomForm(false);
+  toast("Đã thêm công cụ: " + name);
+}
+
 const cardsRoot = document.getElementById("cards");
 const emptyEl = document.getElementById("empty");
 const countEl = document.getElementById("count");
@@ -1052,6 +1339,14 @@ function matches(skill, prompt) {
   return haystack.includes(q);
 }
 
+function updateStats() {
+  const skills = allSkills();
+  const skillEl = document.getElementById("stat-skills");
+  const promptEl = document.getElementById("stat-prompts");
+  if (skillEl) skillEl.textContent = String(skills.length);
+  if (promptEl) promptEl.textContent = String(skills.reduce((sum, s) => sum + s.prompts.length, 0));
+}
+
 function render() {
   cardsRoot.textContent = "";
   textareas.clear();
@@ -1060,7 +1355,7 @@ function render() {
   let visibleSkills = 0;
   let visiblePrompts = 0;
 
-  for (const skill of SKILLS) {
+  for (const skill of allSkills()) {
     const prompts = skill.prompts.filter((p) => matches(skill, p));
     if (prompts.length === 0) continue;
     visibleSkills++;
@@ -1183,7 +1478,13 @@ function render() {
   }
 
   emptyEl.hidden = visiblePrompts !== 0;
+  if (visiblePrompts === 0) {
+    emptyEl.textContent = state.group === "custom" && state.customTools.length === 0
+      ? "Chưa có công cụ tự thêm. Dùng “＋ Thêm công cụ khác” ở phần Prompt Builder."
+      : "Không có prompt khớp. Xoá từ khoá hoặc chọn “Tất cả”.";
+  }
   countEl.textContent = visiblePrompts + " prompt / " + visibleSkills + " skill";
+  updateStats();
 }
 
 function renderChips() {
@@ -1202,28 +1503,141 @@ function renderChips() {
   }
 }
 
+function refreshLibraryContext() {
+  for (const skill of allSkills()) {
+    for (const prompt of skill.prompts) {
+      if (Object.prototype.hasOwnProperty.call(state.edits, prompt.id)) continue;
+      const ta = textareas.get(prompt.id);
+      if (ta) ta.value = applyContext(prompt.text);
+    }
+  }
+}
+
 document.getElementById("search").addEventListener("input", (e) => {
   state.query = e.target.value;
   render();
 });
 
-document.getElementById("apply-context").addEventListener("click", () => {
-  contextFromInputs();
-  const editedCount = Object.keys(state.edits).length;
-  if (editedCount > 0 && !confirm("Ghi đè " + editedCount + " prompt bạn đã sửa tay bằng bản có ngữ cảnh mới?")) {
-    render();
-    return;
-  }
-  state.edits = {};
-  for (const skill of SKILLS) {
-    for (const prompt of skill.prompts) {
-      state.edits[prompt.id] = applyContext(prompt.text);
-    }
-  }
-  saveJSON(STORAGE_EDITS, state.edits);
-  render();
-  toast("Đã áp dụng ngữ cảnh cho toàn bộ prompt");
+document.getElementById("pick-group").addEventListener("change", (e) => {
+  state.pickGroup = e.target.value;
+  state.pickSkill = null;
+  state.pickPrompt = null;
+  populatePickSkills();
 });
+
+document.getElementById("pick-skill").addEventListener("change", (e) => {
+  state.pickSkill = e.target.value;
+  state.pickPrompt = null;
+  populatePickPrompts();
+});
+
+document.getElementById("pick-prompt").addEventListener("change", (e) => {
+  state.pickPrompt = e.target.value;
+  buildPrompt();
+});
+
+document.getElementById("builder-reset").addEventListener("click", () => {
+  if (!confirm("Xoá ngữ cảnh đã nhập và trả về mặc định?")) return;
+  state.ctx = Object.assign({}, DEFAULT_CTX);
+  state.customCtx = "";
+  saveJSON(STORAGE_CTX, state.ctx);
+  saveJSON(STORAGE_CUSTOM_CTX, state.customCtx);
+  fillContextInputs();
+  refreshLibraryContext();
+  for (const ta of textareas.values()) autoGrow(ta);
+  buildPrompt();
+  toast("Đã xoá ngữ cảnh");
+});
+
+document.getElementById("add-custom-tool").addEventListener("click", () => {
+  document.getElementById("custom-name").value = "";
+  document.getElementById("custom-tag").value = "";
+  document.getElementById("custom-instruction").value = "";
+  showCustomForm(true);
+});
+
+document.getElementById("custom-cancel").addEventListener("click", () => showCustomForm(false));
+document.getElementById("custom-save").addEventListener("click", saveCustomTool);
+
+document.getElementById("custom-name").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    saveCustomTool();
+  }
+});
+
+document.getElementById("custom-delete").addEventListener("click", () => {
+  const skill = currentPickSkill();
+  if (!skill || skill.group !== "custom") return;
+  const toolId = skill.id.slice("custom-".length);
+  const tool = state.customTools.find((t) => t.id === toolId);
+  if (!confirm("Xoá công cụ tự thêm \"" + skill.name + "\"?")) return;
+  state.customTools = state.customTools.filter((t) => t.id !== toolId);
+  saveJSON(STORAGE_CUSTOM_TOOLS, state.customTools);
+  delete state.edits["custom-prompt-" + toolId];
+  saveJSON(STORAGE_EDITS, state.edits);
+  state.pickGroup = state.customTools.length ? "custom" : "core";
+  state.pickSkill = null;
+  state.pickPrompt = null;
+  populatePickGroups();
+  populatePickSkills();
+  render();
+  toast("Đã xoá công cụ" + (tool ? ": " + tool.name : ""));
+});
+
+document.getElementById("copy-output").addEventListener("click", async () => {
+  const ta = document.getElementById("output-prompt");
+  const btn = document.getElementById("copy-output");
+  const ok = await copyText(ta.value);
+  if (ok) {
+    btn.textContent = "Đã copy ✓";
+    btn.classList.add("copied");
+    toast("Đã copy prompt");
+    setTimeout(() => {
+      btn.textContent = "Copy prompt";
+      btn.classList.remove("copied");
+    }, 1600);
+  } else {
+    toast("Không copy được — chọn toàn bộ text và Ctrl+C");
+    ta.focus();
+    ta.select();
+  }
+});
+
+document.getElementById("download-output").addEventListener("click", () => {
+  const ta = document.getElementById("output-prompt");
+  const text = ta.value;
+  if (!text.trim()) return;
+  const skill = currentPickSkill();
+  const base = (state.pickPrompt || (skill ? skill.id : "prompt")).replace(/[^a-z0-9-]+/gi, "-").replace(/^-+|-+$/g, "").toLowerCase() || "prompt";
+  const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = base + ".md";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast("Đã tải prompt");
+});
+
+document.getElementById("output-prompt").addEventListener("input", (e) => autoGrow(e.target));
+
+for (const id of Object.values(FIELD_MAP).concat("ctx-custom")) {
+  const el = document.getElementById(id);
+  if (!el) continue;
+  el.addEventListener("input", () => {
+    contextFromInputs();
+    buildPrompt();
+  });
+  el.addEventListener("change", () => {
+    contextFromInputs();
+    refreshLibraryContext();
+    for (const ta of textareas.values()) autoGrow(ta);
+    buildPrompt();
+  });
+}
 
 document.getElementById("reset-edits").addEventListener("click", () => {
   if (!confirm("Khôi phục toàn bộ prompt gốc? Các chỉnh sửa tay sẽ mất.")) return;
@@ -1233,42 +1647,25 @@ document.getElementById("reset-edits").addEventListener("click", () => {
   toast("Đã khôi phục prompt gốc");
 });
 
-for (const key of TOKENS) {
-  const el = document.getElementById("ctx-" + key.toLowerCase());
-  if (el) {
-    el.addEventListener("change", () => {
-      contextFromInputs();
-      // Cập nhật các prompt chưa bị sửa tay ngay khi đổi ngữ cảnh.
-      for (const skill of SKILLS) {
-        for (const prompt of skill.prompts) {
-          if (Object.prototype.hasOwnProperty.call(state.edits, prompt.id)) continue;
-          const ta = textareas.get(prompt.id);
-          if (ta) {
-            ta.value = applyContext(prompt.text);
-            autoGrow(ta);
-          }
-        }
-      }
-      toast("Đã cập nhật ngữ cảnh");
-    });
-  }
-}
-
 document.addEventListener("keydown", (e) => {
-  if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+  if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
     e.preventDefault();
     document.getElementById("search").focus();
   }
-  if (e.key === "Escape" && document.activeElement.id === "search") {
-    document.getElementById("search").value = "";
-    state.query = "";
-    render();
+  if (e.key === "Escape") {
+    if (document.activeElement.id === "search") {
+      document.getElementById("search").value = "";
+      state.query = "";
+      render();
+    } else if (!document.getElementById("custom-tool-form").hidden) {
+      showCustomForm(false);
+    }
   }
 });
 
-document.getElementById("stat-skills").textContent = String(SKILLS.length);
-document.getElementById("stat-prompts").textContent = String(SKILLS.reduce((sum, s) => sum + s.prompts.length, 0));
 fillContextInputs();
+populatePickGroups();
+populatePickSkills();
 renderChips();
 render();
 </script>

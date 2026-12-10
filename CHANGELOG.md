@@ -2,6 +2,16 @@
 
 All notable changes to the vault are documented here.
 
+## [1.4.2] - 2026-12-10
+
+### Added
+- `prompts/SKILL_PROMPTS.html`: nút **＋ Thêm công cụ khác** — tự định nghĩa công cụ (tên, tag, việc cần làm), lưu bằng `localStorage`, xuất hiện trong builder và thư viện; có nút xoá.
+
+### Changed
+- `prompts/SKILL_PROMPTS.html`: chuyển từ thư viện tĩnh sang **Prompt Builder** — nhập ngữ cảnh (gồm “Ngữ cảnh riêng” tự do), chọn nhóm (Core/2D/3D/Production/QA/Engine/Token/Tự thêm), chọn công cụ và prompt; prompt hiện ngay bên dưới với Copy và Tải `.md`. Thư viện đầy đủ giữ ở dưới, có tìm kiếm/lọc và khôi phục prompt gốc.
+- `README.md`, `MASTER_ROUTER.md`, `QUICKSTART.md`, `SETUP_AND_UPDATE_GUIDE.md`: cập nhật mô tả luồng builder.
+- `vaultVersion` lên `1.4.2` (provisioning, manifest, playbook Godot, bootstrap).
+
 ## [1.4.1] - 2026-12-10
 
 ### Added
