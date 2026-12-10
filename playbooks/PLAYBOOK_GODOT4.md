@@ -53,7 +53,7 @@
    - Copy `<VAULT>/templates/gitignore/godot4.gitignore` → `<PROJECT_DIR>/.gitignore`
    - Copy `<VAULT>/templates/gitattributes/godot4.gitattributes` → `<PROJECT_DIR>/.gitattributes`
    - Copy `<VAULT>/templates/cicd/godot-ci-itch.yml` → `<PROJECT_DIR>/.github/workflows/godot-ci-itch.yml`
-5. **Manifest phiên bản:** Tạo `<PROJECT_DIR>/.agents/vault-manifest.json` ghi `engine: "godot4"`, `mode: "2d/3d"`, `vaultVersion: "1.4.2"`.
+5. **Manifest phiên bản:** Tạo `<PROJECT_DIR>/.agents/vault-manifest.json` ghi `engine: "godot4"`, `mode: "2d/3d"`, `vaultVersion: "1.4.3"`.
 
 ---
 

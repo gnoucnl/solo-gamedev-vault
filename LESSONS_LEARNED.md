@@ -43,5 +43,11 @@ Mỗi khi hoàn thành 1 tính năng khó, sửa được 1 lỗi "xương máu"
 - **Không duyệt asset bằng mắt:** `validate_asset.py` bắt được lỗi mà ảnh `look` không thấy (scale chưa apply, origin lệch sàn, texture 4K cho prop nhỏ).
 - **glTF tách đỉnh theo normal/UV seam:** Đừng coi "100% non-manifold" là lỗi mesh; `validate_asset.py` merge theo vị trí trên bản sao trước khi đếm.
 
+## 8. Hệ sinh thái AI & skill ngoài (khảo sát 2026-12)
+- **Fork skill cùng tên:** `gamedev-skills/awesome-gamedev-agent-skills` (repo đang có trong `upstream/`) bị copy/đổi tên thành hàng chục repo "gamedev-agent-skills" — luôn đối chiếu repo gốc, đừng vendor bản fork.
+- **Skill sinh code "xương máu" cần audit:** GodotPrompter (jame581/GodotPrompter) chứng minh giá trị của bước kiểm chứng: 2.338 claims đối chiếu source engine, 349 sai đã sửa; code example phải parse/compile thật trước khi tin.
+- **MCP không auth là rủi ro mặc định:** Blender MCP (`ahujasid/mcp-for-blender`) mở socket localhost không mã hóa; Godot không có MCP chính thức, server cộng đồng hay port clash (8000) — chỉ bật theo project, kiểm tra version (tránh bản `npx` cũ trước vá security).
+- **Nguồn tham khảo ngoài vault đã khảo sát:** `references/EXTERNAL_SOURCES.md` (đọc trước khi tìm repo mới, tránh khảo sát lại từ đầu).
+
 ---
 *(Thêm bài học mới từ các dự án của bạn ở bên dưới dòng này)*

@@ -16,6 +16,16 @@
       "_note": "CHỈ bật khi cần đóng gói cấu trúc thư mục dự án (nén ~70% bằng Tree-sitter) để chuyển sang model khác.",
       "command": "npx",
       "args": ["-y", "repomix", "--mcp"]
+    },
+    "godot_mcp_optional_community": {
+      "_note": "TUỲ CHỌN, thay thế godot MCP có sẵn nếu muốn agent tự chạy game headless + đọc log không cần editor. GitHub: Coding-Solo/godot-mcp (MIT). Build từ source (KHÔNG dùng lệnh npx cũ trong README — có bản vá security 4/2026): git clone && npm install && npm run build, rồi trỏ build/index.js. Chỉ thêm vào cấu hình MCP THẬT khi thực sự cần; đọc thêm references/EXTERNAL_SOURCES.md mục 4.",
+      "command": "node",
+      "args": ["<đường-dẫn>/godot-mcp/build/index.js"],
+      "env": { "GODOT_PATH": "<đường-dẫn>/Godot_v4.x.exe" }
+    },
+    "unity_mcp_optional": {
+      "_note": "TUỲ CHỌN, chỉ khi làm game Unity 6. GitHub: CoplayDev/unity-mcp (MIT, ~15.6k sao). Cài qua Package Manager git URL hoặc openupm add com.coplaydev.unity-mcp; Unity Editor phải mở và duyệt kết nối. Xem playbooks/PLAYBOOK_UNITY6.md.",
+      "_install": "openupm add com.coplaydev.unity-mcp"
     }
   }
 }

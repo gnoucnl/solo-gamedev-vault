@@ -4,7 +4,7 @@ Bộ khung **quy trình + skill + template** để làm game indie với AI agen
 
 > **Đây không phải một project game.** Đây là kho tài nguyên dùng để tạo ra các project game riêng. Mỗi game mới sẽ được provision ra một thư mục riêng, có `AGENTS.md`, skill, GDD/spec, skeleton và CI/CD của nó.
 
-- **Phiên bản:** `1.4.2`
+- **Phiên bản:** `1.4.3`
 - **Trạng thái:** đủ để prototype, vertical slice và tiến tới phát hành thương mại nhỏ; xem [Phạm vi](#5-phạm-vi).
 - **Engine hỗ trợ:** Godot 4 (mặc định), Unity 6, Phaser, engine khác.
 
@@ -153,6 +153,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\04-commit-vault.ps1 -Message 
 - Godot **4.7.2**: export **Web** (9 file, ~40 MB) và **Windows** (~109 MB) từ preset `web`/`windows` — OK.
 - Blender **5.2.5**: `validate_asset.py`, `cleanup_and_export_glb.py` (decimate → GLB + `-col`), `bake_high_to_low.py` (albedo + normal PNG) — OK.
 - **Prompt Builder HTML**: 20 skill/37 prompt, ngữ cảnh riêng, thêm/xoá công cụ tự định nghĩa, copy prompt — OK (test trong trình duyệt).
+- **Vault 1.4.3**: 11 skill frontmatter hợp lệ, 2 skill mới (`fix-discipline`, `session-handoff`) + memory files `DECISIONS.md`/`IDEAS.md` provisioning OK — `05-verify-vault.ps1` PASS 15/0/0.
 
 **Còn cần bạn tự làm / kiểm chứng:**
 - Cài **export templates** đúng version Godot trên máy/CI (script không tự cài).

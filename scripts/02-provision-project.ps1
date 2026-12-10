@@ -37,7 +37,7 @@ $ErrorActionPreference = "Stop"
 $VaultRoot = Split-Path -Parent $PSScriptRoot
 $UpstreamSkills = Join-Path $VaultRoot "upstream\awesome-gamedev-agent-skills\skills"
 $GodotSkeleton = Join-Path $VaultRoot "templates\godot"
-$VaultVersion = "1.4.2"
+$VaultVersion = "1.4.3"
 
 Write-Host "=== PROVISIONING PROJECT: $ProjectPath ===" -ForegroundColor Cyan
 Write-Host "Engine: $Engine | Dimension: $Dimension | Genre: $(if ($Genre) { $Genre } else { 'None' })" -ForegroundColor Gray
@@ -73,6 +73,8 @@ Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\visual-qa-playtest")     (
 Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\qa-git-cicd")           (Join-Path $skillsOut "qa-git-cicd")
 Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\production-disciplines") (Join-Path $skillsOut "production-disciplines")
 Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\caveman")               (Join-Path $skillsOut "caveman")
+Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\fix-discipline")        (Join-Path $skillsOut "fix-discipline")
+Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\session-handoff")       (Join-Path $skillsOut "session-handoff")
 
 if ($Dimension -eq "2d" -or $Dimension -eq "both") {
     Copy-Dir (Join-Path $VaultRoot "catalog\common-skills\2d-sprite-tilemap-pipeline") (Join-Path $skillsOut "2d-sprite-tilemap-pipeline")
@@ -243,6 +245,16 @@ if ($Engine -ne "phaser") {
 $mcpTemplateDst = Join-Path $ProjectPath ".agents\mcp_config.template.json"
 if (-not (Test-Path $mcpTemplateDst)) {
     Copy-Item (Join-Path $VaultRoot "templates\mcp\mcp_config.template.json") $mcpTemplateDst
+}
+
+# 5b. Memory files cho session-handoff skill (khong ghi de neu da ton tai)
+$decisionsDst = Join-Path $ProjectPath ".agents\DECISIONS.md"
+if (-not (Test-Path $decisionsDst)) {
+    Copy-Item (Join-Path $VaultRoot "templates\agents\DECISIONS.md") $decisionsDst
+}
+$ideasDst = Join-Path $ProjectPath ".agents\IDEAS.md"
+if (-not (Test-Path $ideasDst)) {
+    Copy-Item (Join-Path $VaultRoot "templates\agents\IDEAS.md") $ideasDst
 }
 
 # 6. Ghi manifest de theo doi phien ban Vault

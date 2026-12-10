@@ -15,7 +15,7 @@ Hãy làm theo đúng Playbook tương ứng để cài đặt AGENTS.md, .agent
 1. Đọc `AGENTS.md` của vault, sau đó đọc `MASTER_ROUTER.md` tại đường dẫn Kho Tổng (tuyệt đối không đọc toàn bộ `upstream/`).
 2. Xác định đúng 1 Playbook trong `playbooks/`.
 3. Nếu dự án chưa có `AGENTS.md` hoặc `.agents/skills/`, thực hiện copy/tổng hợp đúng các file mà Playbook yêu cầu vào thư mục gốc của dự án đích.
-4. Ghi lại file `.agents/vault-manifest.json` với `vaultVersion` (`1.4.2`), `engine`, `provisionedAt` để tránh lệch phiên bản về sau.
+4. Ghi lại file `.agents/vault-manifest.json` với `vaultVersion` (`1.4.3`), `engine`, `provisionedAt` để tránh lệch phiên bản về sau.
 5. Kiểm tra skeleton đã đủ: `project.godot`, `scenes/main.tscn`, `tests/test_runner.gd`, `export_presets.cfg`, `.agents/CURRENT_TASK.md`. Nếu thiếu, copy từ `templates/` tương ứng.
 6. Kiểm tra docs production: `docs/qa/`, `docs/marketing/`, `docs/legal/`, `docs/release/`, `docs/analytics/`. Nếu thiếu, copy từ `templates/` tương ứng (không ghi đè file đã có).
 7. Không tạo sẵn code gameplay khi chưa có `docs/GDD.md` (1 trang) và `specs/` cho tính năng đầu tiên. Hãy hỏi người dùng về ý tưởng Core Loop 30 giây để bắt đầu viết `docs/GDD.md`.

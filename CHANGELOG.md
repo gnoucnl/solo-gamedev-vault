@@ -2,6 +2,20 @@
 
 All notable changes to the vault are documented here.
 
+## [1.4.3] - 2026-12-10
+
+### Added
+- `catalog/common-skills/fix-discipline/`: skill quy trình sửa bug một lần cho đúng — đo/tái hiện trước khi sửa, một giả thuyết một fix, dừng sau 2 lần thất bại, cấm "fix chồng fix", bug fix phải có bằng chứng (test fail trên code cũ).
+- `catalog/common-skills/session-handoff/`: skill bàn giao phiên sạch — guard ngữ cảnh dài, memory files `.agents/` (CURRENT_TASK/DECISIONS/IDEAS, không đề xuất lại điều đã bị từ chối), thứ tự nạp lại phiên mới, handoff khi đổi model/agent.
+- `references/EXTERNAL_SOURCES.md`: danh sách repo/skill/MCP/bài học ngoài vault đã khảo sát (GitHub, Reddit, HN) kèm lý do giữ/bỏ — tra cứu trước khi khảo sát lại.
+- 2 skill mới được `02-provision-project.ps1` copy vào `.agents/skills/` của mọi project (7 → 9 skill dùng chung).
+
+### Changed
+- `MASTER_ROUTER.md`, `LESSONS_LEARNED.md`: nối link tới `references/EXTERNAL_SOURCES.md` + 4 bài học hệ sinh thái AI/skill.
+- `vaultVersion` lên `1.4.3` (provisioning, manifest, playbook Godot, bootstrap).
+- `templates/mcp/mcp_config.template.json`: thêm 2 mục tùy chọn `godot_mcp_optional_community` (Coding-Solo/godot-mcp, build từ source) và `unity_mcp_optional` (CoplayDev/unity-mcp) kèm cảnh báo; `SETUP_AND_UPDATE_GUIDE.md` nối hướng dẫn.
+- Provisioning thêm memory files `.agents/DECISIONS.md` + `.agents/IDEAS.md` (không ghi đè) phục vụ skill `session-handoff`.
+
 ## [1.4.2] - 2026-12-10
 
 ### Added

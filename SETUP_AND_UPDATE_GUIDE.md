@@ -41,7 +41,7 @@ Sau đó mở thư mục `ten-game-moi` làm **Workspace** trong Antigravity.
 
 Script tạo sẵn: `AGENTS.md`, 7–8 skill, `docs/GDD.md`, `docs/STYLE_BIBLE.md`, `specs/_TEMPLATE.md`, `.agents/CURRENT_TASK.md`, docs production (`docs/qa/`, `docs/marketing/`, `docs/legal/`, `docs/release/`, `docs/analytics/`), `tools/i18n/pseudo_localize.py`, CI theo engine (`.github/workflows/`), và với Godot là skeleton chạy được: `project.godot`, `scenes/main.tscn`, `tests/test_runner.gd`, `export_presets.cfg`, `assets/`.
 
-`.agents/mcp_config.template.json` chỉ là **mẫu tham khảo**; hãy merge các mục cần dùng vào cấu hình MCP thực tế của Antigravity/Cline/Continue, đừng dùng trực tiếp.
+`.agents/mcp_config.template.json` chỉ là **mẫu tham khảo**; hãy merge các mục cần dùng vào cấu hình MCP thực tế của Antigravity/Cline/Continue, đừng dùng trực tiếp. Mẫu có sẵn 2 lựa chọn không bắt buộc: `godot_mcp_optional_community` (Coding-Solo/godot-mcp — agent tự chạy game headless, đọc log; build từ source, tránh bản `npx` cũ) và `unity_mcp_optional` (CoplayDev/unity-mcp — chỉ khi làm Unity). Chi tiết + cảnh báo port clash/không auth: [`references/EXTERNAL_SOURCES.md`](./references/EXTERNAL_SOURCES.md) mục 4.
 
 ### Cách 2: Copy folder / Nhờ AI cài hộ
 Nếu muốn AI tự làm toàn bộ, mở thư mục dự án mới và gửi câu lệnh mẫu trong file [`AI_AGENT_BOOTSTRAP.md`](./AI_AGENT_BOOTSTRAP.md).

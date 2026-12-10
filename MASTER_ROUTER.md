@@ -46,3 +46,4 @@ Hỏi (nếu người dùng chưa nói rõ) hoặc nhận diện từ thư mục
 * **Kinh nghiệm tích lũy qua các dự án:** `LESSONS_LEARNED.md`
 * **Cấu hình AI Cloud Free dự phòng khi hết Quota:** `templates/mcp/FALLBACK_CLOUD_FREE.md`
 * **Backup vault:** `scripts/04-commit-vault.ps1` (commit + push nếu có remote).
+* **Nguồn tham khảo ngoài vault (skill/MCP/bài học đã khảo sát, chưa vendor):** `references/EXTERNAL_SOURCES.md`
